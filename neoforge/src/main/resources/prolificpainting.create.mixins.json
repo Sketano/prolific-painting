@@ -1,0 +1,20 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.prolificpainting.neoforge.compat.create.mixin",
+  "plugin": "com.prolificpainting.neoforge.compat.OptionalModMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "ContraptionMixin"
+  ],
+  "client": [
+    "ClientContraptionMixin",
+    "VirtualRenderWorldMixin",
+    "WrappedBlockAndTintGetterMixin",
+    "ScrollInstanceMixin",
+    "ScrollTransformedInstanceMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

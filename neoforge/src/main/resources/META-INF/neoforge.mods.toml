@@ -1,0 +1,52 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "${mod_license}"
+issueTrackerURL = "https://github.com/Sketano/prolific-painting/issues"
+
+[[mods]]
+modId = "${mod_id}"
+version = "${mod_version}"
+displayName = "${mod_name}"
+authors = "${mod_authors}"
+displayURL = "https://github.com/Sketano/prolific-painting"
+description = '''${mod_description}'''
+# Sketano's icon. No blur: it's pixel art.
+logoFile = "assets/${mod_id}/icon.png"
+logoBlur = false
+# Adds the tool arm poses (client only; see ToolArmPoses).
+enumExtensions = "META-INF/enumextensions.json"
+
+[[dependencies.${mod_id}]]
+modId = "neoforge"
+type = "required"
+# Tested on 21.1.266 and 21.1.268; no minimum enforced on purpose (Sketano).
+versionRange = "${neoforge_version_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft_version_range}"
+ordering = "NONE"
+side = "BOTH"
+
+# Optional. Loading after Dye Depot is just tidy; its colors reach us through vanilla's dye list either way.
+[[dependencies.${mod_id}]]
+modId = "dye_depot"
+type = "optional"
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"
+
+[[mixins]]
+config = "prolificpainting.mixins.json"
+
+[[mixins]]
+config = "prolificpainting.create.mixins.json"
+
+[[mixins]]
+config = "prolificpainting.sable.mixins.json"
+
+[[mixins]]
+config = "prolificpainting.flywheel.mixins.json"

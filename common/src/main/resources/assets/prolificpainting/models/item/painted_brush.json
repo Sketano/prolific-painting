@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/brush",
+  "textures": {
+    "layer0": "minecraft:item/brush",
+    "layer1": "prolificpainting:item/painted_brush_tip"
+  }
+}

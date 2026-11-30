@@ -1,0 +1,35 @@
+{
+  "sources": [
+    {
+      "type": "prolificpainting:paintable_textures"
+    },
+    {
+      "type": "prolificpainting:paintable_textures",
+      "directory": "entity/bell"
+    },
+    {
+      "type": "prolificpainting:paintable_overlay",
+      "texture": "minecraft:item/brush",
+      "mask": "prolificpainting:item/brush_paint_tip",
+      "sprite": "prolificpainting:item/painted_brush_tip"
+    },
+    {
+      "type": "prolificpainting:paintable_overlay",
+      "texture": "prolificpainting:item/palette",
+      "mask": "prolificpainting:item/palette_paint_mask",
+      "sprite": "prolificpainting:item/palette_paint"
+    },
+    {
+      "type": "prolificpainting:retimed",
+      "texture": "minecraft:block/water_still",
+      "sprite": "prolificpainting:block/paint_still",
+      "frametime": 8
+    },
+    {
+      "type": "prolificpainting:retimed",
+      "texture": "minecraft:block/water_flow",
+      "sprite": "prolificpainting:block/paint_flow",
+      "frametime": 8
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "paint": "0"
+      },
+      "apply": {
+        "model": "prolificpainting:block/paint_bucket_empty",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "paint": "1|2|3|4|5|6|7|8|9|10|11|12"
+      },
+      "apply": {
+        "model": "prolificpainting:block/paint_bucket",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "paint": "0"
+      },
+      "apply": {
+        "model": "prolificpainting:block/paint_bucket_empty",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "paint": "1|2|3|4|5|6|7|8|9|10|11|12"
+      },
+      "apply": {
+        "model": "prolificpainting:block/paint_bucket",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "paint": "0"
+      },
+      "apply": {
+        "model": "prolificpainting:block/paint_bucket_empty",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "paint": "1|2|3|4|5|6|7|8|9|10|11|12"
+      },
+      "apply": {
+        "model": "prolificpainting:block/paint_bucket",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "paint": "0"
+      },
+      "apply": {
+        "model": "prolificpainting:block/paint_bucket_empty",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "paint": "1|2|3|4|5|6|7|8|9|10|11|12"
+      },
+      "apply": {
+        "model": "prolificpainting:block/paint_bucket",
+        "y": 270
+      }
+    }
+  ]
+}

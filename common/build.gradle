@@ -1,0 +1,20 @@
+// Code shared by both loaders. Compiled against plain Minecraft (no loader),
+// so anything NeoForge- or Fabric-only fails to compile here on purpose.
+plugins {
+    id 'net.neoforged.moddev' version "${moddevgradle_version}"
+}
+
+base.archivesName = "${mod_id}-common"
+
+neoForge {
+    neoFormVersion = rootProject.neoform_version
+}
+
+dependencies {
+    // Mixin annotations are needed later for the few Mixins we can't avoid.
+    compileOnly 'org.spongepowered:mixin:0.8.5'
+    // Distant Horizons API, compile only (optional integration; see libs/README.txt).
+    compileOnly files(rootProject.file('libs/distanthorizons-api-3.3.3.jar'))
+    // Jade API, compile only (optional integration; see libs/README.txt).
+    compileOnly files(rootProject.file('libs/jade-api-15.10.6.jar'))
+}

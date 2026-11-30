@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": ["G  ", "III", "N I"],
+  "key": {
+    "G": { "tag": "c:glass_blocks" },
+    "I": { "tag": "c:ingots/iron" },
+    "N": { "tag": "c:nuggets/iron" }
+  },
+  "result": { "id": "prolificpainting:paint_gun" }
+}

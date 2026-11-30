@@ -1,0 +1,82 @@
+plugins {
+    id 'net.neoforged.moddev' version "${moddevgradle_version}"
+}
+
+base.archivesName = "${mod_id}-neoforge"
+
+// The shared code is compiled straight into the NeoForge jar.
+sourceSets.main {
+    java.srcDir project(':common').file('src/main/java')
+    resources.srcDir project(':common').file('src/main/resources')
+}
+
+neoForge {
+    version = rootProject.neoforge_version
+
+    runs {
+        client {
+            client()
+            gameDirectory = project.file('run/client')
+            // Handy for testing: ./gradlew :neoforge:runClient -PquickJoin=localhost
+            if (project.hasProperty('quickJoin')) {
+                programArguments.addAll('--quickPlayMultiplayer', project.property('quickJoin') as String)
+            }
+        }
+        // Runs every @GameTest in the mod, then exits (non-zero if any test failed).
+        gameTestServer {
+            type = 'gameTestServer'
+            gameDirectory = project.file('run/gametest')
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+        }
+        server {
+            server()
+            gameDirectory = project.file('run/server')
+            programArgument '--nogui'
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+processResources {
+    def props = [
+        mod_id                : mod_id,
+        mod_name              : mod_name,
+        mod_version           : mod_version,
+        mod_authors           : mod_authors,
+        mod_license           : mod_license,
+        mod_description       : mod_description,
+        minecraft_version_range: minecraft_version_range,
+        neoforge_version_range: neoforge_version_range,
+    ]
+    inputs.properties props
+    filesMatching('META-INF/neoforge.mods.toml') { expand props }
+}
+
+dependencies {
+    // Distant Horizons API, compile only (optional integration; see libs/README.txt).
+    // To run DH in dev, drop the full DH jar into neoforge/run/client/mods (and run/server/mods).
+    compileOnly files(rootProject.file('libs/distanthorizons-api-3.3.3.jar'))
+    // Jade API, compile only (optional integration; see libs/README.txt).
+    compileOnly files(rootProject.file('libs/jade-api-15.10.6.jar'))
+    // A few DH internal classes (not API) for compat/PaintAwareChunkWrapper; see libs/README.txt.
+    compileOnly files(rootProject.file('libs/distanthorizons-internals-3.3.3.jar'))
+    // A few Create and Sable classes, compile only, for their optional mixins (see libs/README.txt).
+    compileOnly files(rootProject.file('libs/create-stubs-6.0.10.jar'))
+    compileOnly files(rootProject.file('libs/sable-stubs-2.0.6.jar'))
+    // Flywheel's API classes (bundled in Create), compile only, for the optional Flywheel paint (see libs/README.txt).
+    compileOnly files(rootProject.file('libs/flywheel-api-1.0.6.jar'))
+}
+
+// Ship the license inside the jar.
+tasks.named('jar') {
+    from(rootProject.file('LICENSE')) { rename { "LICENSE_${mod_id}" } }
+    // GameTests and their empty test rooms are for development only: the dev runs use the source
+    // set directly, so players never get them (they'd show up in /place and /test).
+    exclude 'com/prolificpainting/neoforge/gametest/**'
+    exclude 'data/prolificpainting/structure/**'
+}

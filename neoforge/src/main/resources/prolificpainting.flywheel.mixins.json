@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.prolificpainting.neoforge.compat.flywheel.mixin",
+  "plugin": "com.prolificpainting.neoforge.compat.OptionalModMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "BlockEntityStorageMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

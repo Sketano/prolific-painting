@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "prolificpainting:item/palette",
+    "layer1": "prolificpainting:item/palette_paint"
+  }
+}

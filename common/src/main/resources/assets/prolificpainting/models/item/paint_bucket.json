@@ -1,0 +1,11 @@
+{
+  "parent": "prolificpainting:block/paint_bucket_empty",
+  "overrides": [
+    {
+      "predicate": {
+        "prolificpainting:filled": 1
+      },
+      "model": "prolificpainting:item/paint_bucket_filled"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+pluginManagement {
+    repositories {
+        mavenLocal()
+        maven { url = 'https://maven.neoforged.net/releases' }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+
+rootProject.name = 'prolificpainting'
+
+include 'common'
+include 'neoforge'
+// 'fabric' is added in Step 0b.

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": ["SSS"],
+  "key": {
+    "S": { "tag": "minecraft:wooden_slabs" }
+  },
+  "result": { "id": "prolificpainting:palette" }
+}

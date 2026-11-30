@@ -1,0 +1,8 @@
+{
+  "sources": [
+    {
+      "type": "prolificpainting:paintable_textures",
+      "directory": "entity/signs"
+    }
+  ]
+}

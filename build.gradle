@@ -1,0 +1,22 @@
+// Shared setup for all modules. Loader-specific setup lives in each module's build.gradle.
+subprojects {
+    apply plugin: 'java'
+
+    group = rootProject.mod_group
+    version = rootProject.mod_version
+
+    java {
+        toolchain.languageVersion = JavaLanguageVersion.of(rootProject.java_version as int)
+        withSourcesJar()
+    }
+
+    repositories {
+        mavenCentral()
+        maven { url = 'https://maven.neoforged.net/releases' }
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        options.release = rootProject.java_version as int
+    }
+}

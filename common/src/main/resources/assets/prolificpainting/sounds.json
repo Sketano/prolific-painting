@@ -1,0 +1,8 @@
+{
+  "item.spray_can.spray": {
+    "subtitle": "subtitles.prolificpainting.item.spray_can.spray",
+    "sounds": [
+      { "name": "prolificpainting:item/spray_can/spray", "preload": true }
+    ]
+  }
+}

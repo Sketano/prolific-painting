@@ -1,0 +1,15 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.prolificpainting.neoforge.compat.sable.mixin",
+  "plugin": "com.prolificpainting.neoforge.compat.OptionalModMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "SubLevelAssemblyHelperMixin",
+    "SubLevelTrackingSystemMixin",
+    "ServerLevelPlotMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

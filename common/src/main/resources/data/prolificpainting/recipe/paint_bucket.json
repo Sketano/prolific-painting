@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    { "item": "minecraft:bucket" },
+    { "tag": "c:strings" }
+  ],
+  "result": { "id": "prolificpainting:paint_bucket" }
+}
