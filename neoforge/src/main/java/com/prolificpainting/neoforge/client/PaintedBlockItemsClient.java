@@ -90,13 +90,19 @@ final class PaintedBlockItemsClient {
         event.setSwingHand(false);
     }
 
-    /** Wraps every block item's model so a painted stack is drawn painted. */
+    /**
+     * Wraps every block item's model so a painted stack is drawn painted.
+     * Skips models drawn by code (chests, beds, Create-style block items): they have no quads to
+     * paint, and their renderers often look the model up again and cast it to their own type
+     * (Create's CustomRenderedItemModelRenderer does), which a wrapper breaks.
+     */
     static void wrapItemModels(Map<ModelResourceLocation, BakedModel> models) {
         for (Item item : BuiltInRegistries.ITEM) {
             if (!(item instanceof BlockItem)) continue;
             ModelResourceLocation key = ModelResourceLocation.inventory(BuiltInRegistries.ITEM.getKey(item));
             BakedModel model = models.get(key);
-            if (model != null && !(model instanceof Wrapped)) models.put(key, new Wrapped(model));
+            if (model == null || model instanceof Wrapped || model.isCustomRenderer()) continue;
+            models.put(key, new Wrapped(model));
         }
     }
 
