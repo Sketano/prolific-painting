@@ -9,6 +9,9 @@
     "SubLevelTrackingSystemMixin",
     "ServerLevelPlotMixin"
   ],
+  "client": [
+    "SableSingleBlockRenderMixin"
+  ],
   "injectors": {
     "defaultRequire": 0
   }

@@ -1,5 +1,6 @@
 package com.prolificpainting.client;
 
+import com.prolificpainting.client.blockentity.BlockEntityPainting;
 import com.prolificpainting.client.texture.PaintableSprites;
 import com.prolificpainting.painting.PaintEntry;
 import java.util.ArrayList;
@@ -41,7 +42,14 @@ public final class PaintedQuads {
 
     public static BakedQuad paint(BakedQuad quad, int rgb, boolean glow) {
         TextureAtlasSprite from = quad.getSprite();
-        TextureAtlasSprite to = PaintableSprites.paintable(from);
+        TextureAtlasSprite to;
+        BlockEntityPainting.SpritePair drawn = spriteOutside(quad, from);
+        if (drawn != null) {
+            from = drawn.original();
+            to = drawn.paintable();
+        } else {
+            to = PaintableSprites.paintable(from);
+        }
         float du = from.getU1() - from.getU0(), dv = from.getV1() - from.getV0();
         boolean remap = to != from && du != 0 && dv != 0;
         int r = (rgb >> 16) & 0xFF, g = (rgb >> 8) & 0xFF, b = rgb & 0xFF;
@@ -63,6 +71,24 @@ public final class PaintedQuads {
             if (glow) v[o + LIGHT] = LightTexture.FULL_BRIGHT;
         }
         return quadMaker.make(quad, v, to, -1, glow);
+    }
+
+    /**
+     * The sprite a quad really draws from, when it isn't the one the quad names. Connected-texture
+     * models (Create's casings and fluid tanks, and mods built the same way) keep the original
+     * sprite on the quad but move its texture coordinates into a different sprite (the connected
+     * sheet). Remapping relative to the named sprite then pointed into unrelated parts of the
+     * atlas, often see-through, so the block turned invisible. The middle of the quad (vertices 0
+     * and 2) decides, like for renderer-drawn block models. Null when the quad's own sprite is right
+     * (the usual case: one bounds check, no lookup).
+     */
+    @org.jetbrains.annotations.Nullable
+    private static BlockEntityPainting.SpritePair spriteOutside(BakedQuad quad, TextureAtlasSprite named) {
+        int[] v = quad.getVertices();
+        float u = (Float.intBitsToFloat(v[UV]) + Float.intBitsToFloat(v[2 * STRIDE + UV])) * 0.5f;
+        float w = (Float.intBitsToFloat(v[UV + 1]) + Float.intBitsToFloat(v[2 * STRIDE + UV + 1])) * 0.5f;
+        if (u >= named.getU0() && u <= named.getU1() && w >= named.getV0() && w <= named.getV1()) return null;
+        return BlockEntityPainting.blockSprite(u, w);
     }
 
     /**

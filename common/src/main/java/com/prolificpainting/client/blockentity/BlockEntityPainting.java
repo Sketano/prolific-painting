@@ -58,6 +58,12 @@ public final class BlockEntityPainting {
     /** Original→paintable sprite pairs for each render type we know how to paint. Render thread only. */
     private static final Map<RenderType, SpriteIndex> PAIRS = new IdentityHashMap<>();
 
+    /**
+     * The block atlas index on its own, for chunk-meshing threads (painted connected-texture
+     * blocks look up their real sprite there). Replaced whole on atlas reload, never changed after.
+     */
+    private static volatile SpriteIndex blockIndex;
+
     public record SpritePair(TextureAtlasSprite original, TextureAtlasSprite paintable) {}
 
     private BlockEntityPainting() {}
@@ -67,6 +73,7 @@ public final class BlockEntityPainting {
         if (atlas.location().equals(InventoryMenu.BLOCK_ATLAS)) {
             SpriteIndex blocks = new SpriteIndex(pairs(atlas, "block"));
             for (RenderType type : BLOCK_TYPES) PAIRS.put(type, blocks);
+            blockIndex = blocks;
         }
         String directory = ATLASES.get(atlas.location());
         if (directory == null) return;
@@ -100,10 +107,13 @@ public final class BlockEntityPainting {
         };
     }
 
-    /** The block-atlas sprite pair under a texture coordinate, or null (used by the Flywheel paint). */
+    /**
+     * The block-atlas sprite pair under a texture coordinate, or null (used by the Flywheel paint
+     * and by painted connected-texture blocks). Safe from any thread.
+     */
     @org.jetbrains.annotations.Nullable
     public static SpritePair blockSprite(float u, float v) {
-        SpriteIndex index = PAIRS.get(RenderType.solid());
+        SpriteIndex index = blockIndex;
         return index == null ? null : index.find(u, v);
     }
 
