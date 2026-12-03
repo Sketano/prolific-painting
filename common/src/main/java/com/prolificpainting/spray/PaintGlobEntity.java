@@ -67,7 +67,9 @@ public class PaintGlobEntity extends ThrowableProjectile {
         super.onHitBlock(hit);
         if (level() instanceof ServerLevel server) {
             if (getOwner() instanceof Player player && PaintInteractions.canEdit(player, server, hit.getBlockPos())) {
-                PaintManager.paint(server, hit.getBlockPos(), entityData.get(COLOR), entityData.get(GLOW));
+                if (PaintManager.paint(server, hit.getBlockPos(), entityData.get(COLOR), entityData.get(GLOW))) {
+                    com.prolificpainting.advancement.PaintAdvancements.painted(player);
+                }
             }
             splat(server);
         }
@@ -82,8 +84,11 @@ public class PaintGlobEntity extends ThrowableProjectile {
             boolean allowed = !(hit.getEntity() instanceof Player targetPlayer)
                     || !(getOwner() instanceof Player owner) || owner.canHarmPlayer(targetPlayer);
             if (allowed && hit.getEntity() instanceof LivingEntity target) {
-                SplotchManager.splotch(target, entityData.get(COLOR), entityData.get(GLOW),
-                        hitPoint(position(), getDeltaMovement(), target.getBoundingBox()), getDeltaMovement());
+                if (SplotchManager.splotch(target, entityData.get(COLOR), entityData.get(GLOW),
+                        hitPoint(position(), getDeltaMovement(), target.getBoundingBox()), getDeltaMovement())
+                        && getOwner() instanceof Player shooter) {
+                    com.prolificpainting.advancement.PaintAdvancements.painted(shooter);
+                }
                 // Normal damage rules apply, including the short invulnerability after each hit.
                 if (damage > 0) target.hurt(damageSources().thrown(this, getOwner()), damage);
             }

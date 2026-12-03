@@ -1,0 +1,24 @@
+{
+  "parent": "prolificpainting:first_coat",
+  "display": {
+    "icon": {
+      "id": "minecraft:glow_ink_sac"
+    },
+    "title": {
+      "translate": "advancements.prolificpainting.glow_up.title"
+    },
+    "description": {
+      "translate": "advancements.prolificpainting.glow_up.description"
+    }
+  },
+  "criteria": {
+    "made_glow_paint": {
+      "trigger": "prolificpainting:made_glow_paint"
+    }
+  },
+  "requirements": [
+    [
+      "made_glow_paint"
+    ]
+  ]
+}

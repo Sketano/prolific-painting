@@ -5,7 +5,9 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "BlockEntityRenderDispatcherMixin",
-    "FallingBlockRendererMixin"
+    "FallingBlockRendererMixin",
+    "AdvancementWidgetMixin",
+    "AdvancementToastMixin"
   ],
   "injectors": {
     "defaultRequire": 1

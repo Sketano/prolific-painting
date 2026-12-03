@@ -106,5 +106,18 @@
   "prolificpainting.configuration.dipCooldownTicks": "Cooldown after dipping",
   "prolificpainting.configuration.dipCooldownTicks.tooltip": "Ticks a tool can't paint right after it's dipped (20 = 1 second). 0 turns it off.",
   "prolificpainting.configuration.splotchesWhereHit": "Splotches where paint hits",
-  "prolificpainting.configuration.splotchesWhereHit.tooltip": "Put paint splotches where the paint hit the body. Off: a random spot on the mob."
+  "prolificpainting.configuration.splotchesWhereHit.tooltip": "Put paint splotches where the paint hit the body. Off: a random spot on the mob.",
+  "item.prolificpainting.scrubbing_sponge": "Scrubbing Sponge",
+  "tooltip.prolificpainting.scrubbing_sponge": "Hold right-click to scrub paint off blocks and mobs",
+  "prolificpainting.configuration.scrubbingSpongeEnabled": "Scrubbing Sponge",
+  "prolificpainting.configuration.scrubbingSpongeInterval": "Scrubbing Sponge interval (ticks)",
+  "prolificpainting.configuration.scrubbingSpongeInterval.tooltip": "Ticks between scrubs while held. One block or mob per scrub.",
+  "prolificpainting.configuration.animateScrubbingSponge": "Animate Scrubbing Sponge",
+  "prolificpainting.configuration.animateScrubbingSponge.tooltip": "Move the sponge up and down while scrubbing (first person). Turn off for less motion.",
+  "advancements.prolificpainting.root.title": "Prolific Painting",
+  "advancements.prolificpainting.root.description": "Paint anything",
+  "advancements.prolificpainting.first_coat.title": "First Coat",
+  "advancements.prolificpainting.first_coat.description": "Paint something with a paint tool",
+  "advancements.prolificpainting.glow_up.title": "Glow Up",
+  "advancements.prolificpainting.glow_up.description": "Mix a glow ink sac into paint"
 }

@@ -25,6 +25,7 @@ public final class ModContent {
     public static Supplier<? extends Item> sprayCan;
     public static Supplier<? extends Item> palette;
     public static Supplier<? extends Item> paintGun;
+    public static Supplier<? extends Item> scrubbingSponge;
     public static Supplier<EntityType<PaintGlobEntity>> paintGlob;
     /** Paint loaded on a tool (brush, roller, spray can). */
     public static Supplier<DataComponentType<PaintLoad>> paint;
@@ -40,6 +41,7 @@ public final class ModContent {
     public static final String SPRAY_CAN_ID = "spray_can";
     public static final String PALETTE_ID = "palette";
     public static final String PAINT_GUN_ID = "paint_gun";
+    public static final String SCRUBBING_SPONGE_ID = "scrubbing_sponge";
     public static final String PAINT_GLOB_ID = "paint_glob";
     public static final String PAINT_COMPONENT_ID = "paint";
     public static final String PALETTE_COMPONENT_ID = "palette";

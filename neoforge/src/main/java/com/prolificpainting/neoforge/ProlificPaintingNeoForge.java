@@ -74,6 +74,8 @@ public final class ProlificPaintingNeoForge {
     private static final DeferredRegister<net.minecraft.sounds.SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, ProlificPainting.MOD_ID);
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ProlificPainting.MOD_ID);
     private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, ProlificPainting.MOD_ID);
+    private static final DeferredRegister<net.minecraft.advancements.CriterionTrigger<?>> TRIGGERS =
+            DeferredRegister.create(Registries.TRIGGER_TYPE, ProlificPainting.MOD_ID);
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
             DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, ProlificPainting.MOD_ID);
 
@@ -112,6 +114,12 @@ public final class ProlificPaintingNeoForge {
         ICON = ITEMS.registerSimpleItem("icon");
         ModContent.palette = ITEMS.registerItem(ModContent.PALETTE_ID, PaletteItem::new, new Item.Properties().stacksTo(1));
         ModContent.paintGun = ITEMS.registerItem(ModContent.PAINT_GUN_ID, PaintGunItem::new, new Item.Properties().stacksTo(1));
+        ModContent.scrubbingSponge = ITEMS.registerItem(ModContent.SCRUBBING_SPONGE_ID,
+                com.prolificpainting.sponge.ScrubbingSpongeItem::new, new Item.Properties().stacksTo(1));
+        com.prolificpainting.advancement.PaintAdvancements.paintedTrigger = TRIGGERS.register(
+                com.prolificpainting.advancement.PaintAdvancements.PAINTED_ID, com.prolificpainting.advancement.PlayerTrigger::new);
+        com.prolificpainting.advancement.PaintAdvancements.madeGlowPaintTrigger = TRIGGERS.register(
+                com.prolificpainting.advancement.PaintAdvancements.MADE_GLOW_PAINT_ID, com.prolificpainting.advancement.PlayerTrigger::new);
         ModContent.paintGlob = ENTITIES.register(ModContent.PAINT_GLOB_ID, () -> EntityType.Builder.<PaintGlobEntity>of(PaintGlobEntity::new, MobCategory.MISC)
                 .sized(0.25f, 0.25f).clientTrackingRange(4).updateInterval(10).build(ModContent.PAINT_GLOB_ID));
         Supplier<DataComponentType<PaintLoad>> paint = COMPONENTS.registerComponentType(ModContent.PAINT_COMPONENT_ID,
@@ -146,11 +154,13 @@ public final class ProlificPaintingNeoForge {
                     if (PaintSettings.sprayCanEnabled) output.accept(ModContent.sprayCan.get());
                     if (PaintSettings.paletteEnabled) output.accept(ModContent.palette.get());
                     if (PaintSettings.paintGunEnabled) output.accept(ModContent.paintGun.get());
+                    if (PaintSettings.scrubbingSpongeEnabled) output.accept(ModContent.scrubbingSponge.get());
                 })
                 .build());
         TABS.register(modBus);
         COMPONENTS.register(modBus);
         ATTACHMENTS.register(modBus);
+        TRIGGERS.register(modBus);
         container.registerConfig(ModConfig.Type.COMMON, NeoForgeConfig.COMMON_SPEC);
         container.registerConfig(ModConfig.Type.CLIENT, NeoForgeConfig.CLIENT_SPEC);
         container.registerConfig(ModConfig.Type.SERVER, NeoForgeConfig.SERVER_SPEC);

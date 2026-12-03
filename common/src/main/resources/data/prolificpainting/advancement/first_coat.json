@@ -1,0 +1,30 @@
+{
+  "parent": "prolificpainting:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:oak_planks",
+      "components": {
+        "prolificpainting:painted": {
+          "color": 11546150
+        },
+        "minecraft:custom_data": "{\"prolificpainting:cycle_paint\":1b}"
+      }
+    },
+    "title": {
+      "translate": "advancements.prolificpainting.first_coat.title"
+    },
+    "description": {
+      "translate": "advancements.prolificpainting.first_coat.description"
+    }
+  },
+  "criteria": {
+    "painted": {
+      "trigger": "prolificpainting:painted"
+    }
+  },
+  "requirements": [
+    [
+      "painted"
+    ]
+  ]
+}

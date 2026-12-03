@@ -17,8 +17,8 @@ public final class NeoForgeConfig {
     private static final ModConfigSpec.IntValue STROKES_PER_DIP, DIP_COOLDOWN_TICKS;
     private static final ModConfigSpec.BooleanValue VANILLA_WET_SPONGE_SCRUBS;
     private static final ModConfigSpec.BooleanValue DEBUG_DYE_CLICKS;
-    private static final ModConfigSpec.BooleanValue ROLLER_ENABLED, SPRAY_CAN_ENABLED, PALETTE_ENABLED, GLOW_PAINT_ENABLED, PAINT_BUCKET_ENABLED;
-    private static final ModConfigSpec.IntValue ROLLER_STROKES_PER_DIP, ROLLER_RADIUS, ROLLER_INTERVAL, SPRAY_SHOTS_PER_FILL, SPRAY_INTERVAL, PALETTE_STROKES_PER_SLOT, BUCKET_STROKES_PER_LEVEL;
+    private static final ModConfigSpec.BooleanValue ROLLER_ENABLED, SPRAY_CAN_ENABLED, PALETTE_ENABLED, GLOW_PAINT_ENABLED, PAINT_BUCKET_ENABLED, SCRUBBING_SPONGE_ENABLED;
+    private static final ModConfigSpec.IntValue ROLLER_STROKES_PER_DIP, ROLLER_RADIUS, ROLLER_INTERVAL, SPRAY_SHOTS_PER_FILL, SPRAY_INTERVAL, PALETTE_STROKES_PER_SLOT, BUCKET_STROKES_PER_LEVEL, SCRUBBING_SPONGE_INTERVAL;
     private static final ModConfigSpec.DoubleValue ROLLER_BONUS_REACH;
     private static final ModConfigSpec.BooleanValue ENTITY_PAINT_ENABLED, PAINT_PLAYERS, PAINT_GUN_ENABLED;
     private static final ModConfigSpec.BooleanValue DH_PAINT, CLAIM_CHECK, PAINTED_BLOCK_ITEMS, STRUCTURE_PAINT, CREATE_PAINT, SABLE_PAINT, FALLING_BLOCK_PAINT, PAINTED_SAPLING_TREES, PAINT_ON_MAPS;
@@ -32,7 +32,7 @@ public final class NeoForgeConfig {
     public static final ModConfigSpec SERVER_SPEC;
     private static final ModConfigSpec.BooleanValue PAINT_REVEALS_INVISIBLE;
     private static final ModConfigSpec.DoubleValue PAINT_BRIGHTNESS;
-    private static final ModConfigSpec.BooleanValue ANIMATE_ROLLER, ANIMATE_SPRAY_CAN, ANIMATE_PAINT_GUN, SHOW_PAINT_METER, SHOW_SPLOTCHES, SPLOTCHES_WHERE_HIT, PAINT_BLOCK_ENTITIES;
+    private static final ModConfigSpec.BooleanValue ANIMATE_ROLLER, ANIMATE_SPRAY_CAN, ANIMATE_PAINT_GUN, ANIMATE_SCRUBBING_SPONGE, SHOW_PAINT_METER, SHOW_SPLOTCHES, SPLOTCHES_WHERE_HIT, PAINT_BLOCK_ENTITIES;
     private static final ModConfigSpec.DoubleValue SPRAY_SOUND_VOLUME;
 
     static {
@@ -85,6 +85,11 @@ public final class NeoForgeConfig {
                         "A bucket holds 12 levels of one paint.").translation(key + "bucketStrokesPerLevel")
                 .defineInRange("bucketStrokesPerLevel", PaintSettings.DEFAULT_BUCKET_STROKES_PER_LEVEL,
                         PaintSettings.MIN_STROKES_PER_DIP, PaintSettings.MAX_STROKES_PER_DIP);
+        SCRUBBING_SPONGE_ENABLED = common.comment("Enable the Scrubbing Sponge (hold right-click to scrub paint off blocks and mobs).")
+                .translation(key + "scrubbingSpongeEnabled").define("scrubbingSpongeEnabled", PaintSettings.DEFAULT_TOOL_ENABLED);
+        SCRUBBING_SPONGE_INTERVAL = common.comment("While the Scrubbing Sponge is held down: ticks between scrubs, one block or mob each (20 ticks = 1 second).")
+                .translation(key + "scrubbingSpongeInterval")
+                .defineInRange("scrubbingSpongeInterval", PaintSettings.DEFAULT_SCRUBBING_SPONGE_INTERVAL, PaintSettings.MIN_TOOL_INTERVAL, PaintSettings.MAX_TOOL_INTERVAL);
         common.pop();
         common.comment("Painting mobs and players (splotches). Paint on entities always wears off.").push("entities");
         ENTITY_PAINT_ENABLED = common.comment("Paint blobs leave splotches on mobs.").translation(key + "entityPaintEnabled")
@@ -165,6 +170,8 @@ public final class NeoForgeConfig {
                 .translation(key + "showPaintMeter").define("showPaintMeter", true);
         ANIMATE_PAINT_GUN = client.comment("Raise the arm to aim while firing the paint gun (third person).").translation(key + "animatePaintGun")
                 .define("animatePaintGun", true);
+        ANIMATE_SCRUBBING_SPONGE = client.comment("Move the Scrubbing Sponge up and down while scrubbing (first person). Turn off for less motion on screen.")
+                .translation(key + "animateScrubbingSponge").define("animateScrubbingSponge", true);
         SHOW_SPLOTCHES = client.comment("Draw paint splotches on mobs and players.").translation(key + "showSplotches")
                 .define("showSplotches", true);
         SPLOTCHES_WHERE_HIT = client.comment("Put paint splotches where the paint hit the body. Off: a random spot on the mob.")
@@ -234,6 +241,8 @@ public final class NeoForgeConfig {
             PaintSettings.paletteStrokesPerSlot = PALETTE_STROKES_PER_SLOT.get();
             PaintSettings.bucketStrokesPerLevel = BUCKET_STROKES_PER_LEVEL.get();
             PaintSettings.glowPaintEnabled = GLOW_PAINT_ENABLED.get();
+            PaintSettings.scrubbingSpongeEnabled = SCRUBBING_SPONGE_ENABLED.get();
+            PaintSettings.scrubbingSpongeInterval = SCRUBBING_SPONGE_INTERVAL.get();
         } else if (config.getSpec() == SERVER_SPEC) {
             PaintSettings.paintRevealsInvisible = PAINT_REVEALS_INVISIBLE.get();
         } else if (config.getSpec() == CLIENT_SPEC) {
@@ -244,6 +253,7 @@ public final class NeoForgeConfig {
             PaintSettings.splotchesWhereHit = SPLOTCHES_WHERE_HIT.get();
             PaintSettings.animateSprayCan = ANIMATE_SPRAY_CAN.get();
             PaintSettings.animatePaintGun = ANIMATE_PAINT_GUN.get();
+            PaintSettings.animateScrubbingSponge = ANIMATE_SCRUBBING_SPONGE.get();
             PaintSettings.showPaintMeter = SHOW_PAINT_METER.get();
             PaintSettings.spraySoundVolume = SPRAY_SOUND_VOLUME.get();
             PaintSettings.paintBlockEntities = PAINT_BLOCK_ENTITIES.get();

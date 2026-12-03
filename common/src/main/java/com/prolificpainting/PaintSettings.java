@@ -27,6 +27,11 @@ public final class PaintSettings {
     public static volatile boolean paletteEnabled = DEFAULT_TOOL_ENABLED;
     public static volatile boolean glowPaintEnabled = DEFAULT_TOOL_ENABLED;
     public static volatile boolean paintBucketEnabled = DEFAULT_TOOL_ENABLED;
+    public static volatile boolean scrubbingSpongeEnabled = DEFAULT_TOOL_ENABLED;
+
+    public static final int DEFAULT_SCRUBBING_SPONGE_INTERVAL = 4;
+    /** While the Scrubbing Sponge is held down: ticks between scrubs (one block or mob each). */
+    public static volatile int scrubbingSpongeInterval = DEFAULT_SCRUBBING_SPONGE_INTERVAL;
 
     public static final int DEFAULT_ROLLER_STROKES_PER_DIP = 192;
     /** Blocks one dip of a roller can paint. */
@@ -110,6 +115,8 @@ public final class PaintSettings {
     public static volatile boolean animateSprayCan = true;
     /** Third-person aiming pose while firing the paint gun. */
     public static volatile boolean animatePaintGun = true;
+    /** First-person up-and-down scrubbing motion of the Scrubbing Sponge. */
+    public static volatile boolean animateScrubbingSponge = true;
     /** Paint meter: a bar on paint tools in slots showing how much paint is left. */
     public static volatile boolean showPaintMeter = true;
 

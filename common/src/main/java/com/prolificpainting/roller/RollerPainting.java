@@ -43,6 +43,7 @@ public final class RollerPainting {
         }
         if (painted > 0) {
             source.use(painted);
+            com.prolificpainting.advancement.PaintAdvancements.painted(player);
             level.playSound(null, center, SoundEvents.HONEY_BLOCK_SLIDE, SoundSource.BLOCKS, 0.7f, 1.4f);
             var at = center.getCenter().relative(face, 0.52);
             level.sendParticles(PaintInteractions.dust(source.paint().color()), at.x, at.y, at.z, 4 + painted * 2,

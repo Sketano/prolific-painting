@@ -58,10 +58,11 @@ public final class EntityPainting {
         source.use(1);
         server.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.BRUSH_GENERIC, SoundSource.PLAYERS, 0.8f, 1.1f);
         server.sendParticles(PaintInteractions.dust(source.paint().color()), at.x, at.y, at.z, 6, 0.15, 0.15, 0.15, 0);
+        com.prolificpainting.advancement.PaintAdvancements.painted(painter);
         return true;
     }
 
-    /** Wet sponge: scrubs all paint off. Server only. @return true if there was paint */
+    /** Wet sponge or Scrubbing Sponge: scrubs all paint off. Server only. @return true if there was paint */
     public static boolean scrub(Player player, LivingEntity target) {
         if (!(player.level() instanceof ServerLevel server) || !Services.PLATFORM.hasSplotches(target)) return false;
         if (target instanceof Player other && other != player && !player.canHarmPlayer(other)) return false;

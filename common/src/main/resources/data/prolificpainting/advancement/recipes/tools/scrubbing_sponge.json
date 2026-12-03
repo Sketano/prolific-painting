@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "prolificpainting:scrubbing_sponge"
+      }
+    },
+    "has_sponge": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:sponge",
+              "minecraft:wet_sponge"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_sponge"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "prolificpainting:scrubbing_sponge"
+    ]
+  }
+}

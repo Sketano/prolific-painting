@@ -91,7 +91,7 @@ public final class PaintInteractions {
     }
 
     /**
-     * A paint tool or wet sponge used on a block, after the block had its turn: called only when the
+     * A paint tool, Scrubbing Sponge or wet sponge used on a block, after the block had its turn: called only when the
      * block has no right-click action of its own (or the player is sneaking, which skips it, like
      * placing a block against a chest). So doors open, chests open and machines take the tool, and
      * every other block gets painted; sneak to paint those too. Null = not ours.
@@ -106,6 +106,7 @@ public final class PaintInteractions {
                         && PaintManager.paint(server, pos, source.paint().color(), source.paint().glow())) {
                     paintEffects(server, pos, face, source.paint().color());
                     source.use(1);
+                    com.prolificpainting.advancement.PaintAdvancements.painted(player);
                 }
                 // Always "ours" while there's paint, so archaeology brushing doesn't start.
                 return InteractionResult.sidedSuccess(level.isClientSide());
@@ -114,9 +115,7 @@ public final class PaintInteractions {
         if (stack.is(Items.WET_SPONGE) && PaintSettings.vanillaWetSpongeScrubs && isPainted(level, pos)) {
             // Only when there's paint, so placing wet sponges still works normally.
             if (level instanceof ServerLevel server && canEdit(player, server, pos) && PaintManager.clear(server, pos)) {
-                server.playSound(null, pos, SoundEvents.SPONGE_ABSORB, SoundSource.BLOCKS, 0.8f, 1.3f);
-                var at = pos.getCenter().relative(face, 0.52);
-                server.sendParticles(ParticleTypes.BUBBLE_POP, at.x, at.y, at.z, 8, 0.25, 0.25, 0.25, 0.02);
+                scrubEffects(server, pos, face);
             }
             return InteractionResult.sidedSuccess(level.isClientSide());
         }
@@ -306,6 +305,7 @@ public final class PaintInteractions {
             server.setBlockAndUpdate(pos, glowing);
             stack.consume(1, player);
             server.playSound(null, pos, SoundEvents.GLOW_INK_SAC_USE, SoundSource.BLOCKS, 1.0f, 1.0f);
+            com.prolificpainting.advancement.PaintAdvancements.madeGlowPaint(player);
             server.sendParticles(ParticleTypes.GLOW, pos.getX() + 0.5, pos.getY() + 0.8, pos.getZ() + 0.5, 10, 0.2, 0.05, 0.2, 0);
         }
         return InteractionResult.sidedSuccess(level.isClientSide());
@@ -366,6 +366,13 @@ public final class PaintInteractions {
         level.playSound(null, pos, SoundEvents.BRUSH_GENERIC, SoundSource.BLOCKS, 0.8f, 1.1f);
         var at = pos.getCenter().relative(face, 0.52);
         level.sendParticles(dust(color), at.x, at.y, at.z, 6, 0.25, 0.25, 0.25, 0);
+    }
+
+    /** Sponge sound and bubbles where paint was scrubbed off a block (wet sponge and Scrubbing Sponge). */
+    public static void scrubEffects(ServerLevel level, BlockPos pos, Direction face) {
+        level.playSound(null, pos, SoundEvents.SPONGE_ABSORB, SoundSource.BLOCKS, 0.8f, 1.3f);
+        var at = pos.getCenter().relative(face, 0.52);
+        level.sendParticles(ParticleTypes.BUBBLE_POP, at.x, at.y, at.z, 8, 0.25, 0.25, 0.25, 0.02);
     }
 
     public static DustParticleOptions dust(int rgb) {

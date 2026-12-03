@@ -102,6 +102,7 @@ public final class ProlificPaintingNeoForgeClient {
             HeldToolClient.tick();
             RollerSpin.tick();
             com.prolificpainting.spray.client.SprayPush.tick();
+            com.prolificpainting.sponge.client.ScrubBob.tick();
             ClientSplotches.tick(PaintSettings.rainWashMultiplier, PaintSettings.waterWashMultiplier);
             SplotchTextures.tick();
             com.prolificpainting.spray.client.SprayLoopSound.clientTick();
@@ -268,6 +269,16 @@ public final class ProlificPaintingNeoForgeClient {
                         ? ToolArmPoses.PAINT_GUN.getValue() : null;
             }
         }, ModContent.paintGun.get());
+        // Scrubbing Sponge: moves up and down in first person while scrubbing (added on top of vanilla's hand placement).
+        event.registerItem(new IClientItemExtensions() {
+            @Override
+            public boolean applyForgeHandTransform(com.mojang.blaze3d.vertex.PoseStack poseStack, net.minecraft.client.player.LocalPlayer player,
+                    net.minecraft.world.entity.HumanoidArm arm, ItemStack itemInHand, float partialTick, float equipProcess, float swingProcess) {
+                float offset = com.prolificpainting.sponge.client.ScrubBob.offset(partialTick);
+                if (offset != 0f) poseStack.translate(0f, offset, 0f);
+                return false; // vanilla still places the hand as usual
+            }
+        }, ModContent.scrubbingSponge.get());
     }
 
     /** The paint bucket item swaps to its "filled" model when it holds paint. */

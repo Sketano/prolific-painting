@@ -1,0 +1,26 @@
+{
+  "display": {
+    "icon": {
+      "id": "prolificpainting:icon"
+    },
+    "title": {
+      "translate": "advancements.prolificpainting.root.title"
+    },
+    "description": {
+      "translate": "advancements.prolificpainting.root.description"
+    },
+    "background": "minecraft:textures/block/white_concrete.png",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "tick": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "requirements": [
+    [
+      "tick"
+    ]
+  ]
+}

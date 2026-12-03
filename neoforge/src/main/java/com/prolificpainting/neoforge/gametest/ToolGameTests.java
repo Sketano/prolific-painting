@@ -547,4 +547,53 @@ public final class ToolGameTests {
             helper.succeed();
         });
     }
+
+    @GameTest(template = ROOM)
+    public static void scrubbingSpongeScrubsAndNeverPlaces(GameTestHelper helper) {
+        wall(helper, 4, 1, 7, 1, 5);
+        BlockPos target = new BlockPos(4, 2, 4), next = new BlockPos(5, 2, 4);
+        PaintManager.paint(helper.getLevel(), helper.absolutePos(target), 0x3355FF, false);
+        PaintManager.paint(helper.getLevel(), helper.absolutePos(next), 0x3355FF, false);
+        ItemStack sponge = new ItemStack(ModContent.scrubbingSponge.get());
+        useLookingSouth(helper, player(helper), new BlockPos(4, 1, 1), sponge); // eyes at y≈2.6 → aims at (4,2,4)
+
+        helper.assertFalse(painted(helper, target), "The block under the crosshair should be scrubbed");
+        helper.assertTrue(painted(helper, next), "The sponge scrubs one block at a time, not 3x3");
+        helper.assertTrue(sponge.getCount() == 1 && sponge.getDamageValue() == 0, "The sponge is never used up");
+        helper.assertBlockPresent(Blocks.AIR, new BlockPos(4, 2, 3)); // nothing placed in front of the wall
+        helper.succeed();
+    }
+
+    @GameTest(template = ROOM)
+    public static void offHandSpongeLeavesMainHandAlone(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        ItemStack sponge = new ItemStack(ModContent.scrubbingSponge.get());
+        var item = (com.prolificpainting.sponge.ScrubbingSpongeItem) sponge.getItem();
+        player.setItemInHand(InteractionHand.OFF_HAND, sponge);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BREAD));
+        helper.assertFalse(item.canHold(player, InteractionHand.OFF_HAND, sponge), "Off-hand sponge must not take the main hand's clicks");
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        helper.assertTrue(item.canHold(player, InteractionHand.OFF_HAND, sponge), "Off-hand sponge works with an empty main hand");
+        helper.succeed();
+    }
+
+    @GameTest(template = ROOM)
+    public static void firstCoatAndGlowUpAdvancements(GameTestHelper helper) {
+        BlockPos cauldron = new BlockPos(2, 1, 2), stone = new BlockPos(4, 1, 2);
+        helper.setBlock(cauldron, PaintCauldronBlock.withPaint(ModContent.paintCauldron.get(), 3, PaintColors.indexOf(DyeColor.LIME), false));
+        helper.setBlock(stone, Blocks.STONE);
+        ServerPlayer player = player(helper);
+        var advancements = helper.getLevel().getServer().getAdvancements();
+        var firstCoat = advancements.get(ProlificPainting.id("first_coat"));
+        var glowUp = advancements.get(ProlificPainting.id("glow_up"));
+        helper.assertTrue(firstCoat != null && glowUp != null, "Advancements should load");
+        helper.assertFalse(player.getAdvancements().getOrStartProgress(firstCoat).isDone(), "Not painted yet");
+
+        clickFace(helper, player, stone, Direction.UP, loaded(Items.BRUSH, 10), InteractionHand.MAIN_HAND);
+        helper.assertTrue(player.getAdvancements().getOrStartProgress(firstCoat).isDone(), "Painting a block gives First Coat");
+
+        clickFace(helper, player, cauldron, Direction.UP, new ItemStack(Items.GLOW_INK_SAC), InteractionHand.MAIN_HAND);
+        helper.assertTrue(player.getAdvancements().getOrStartProgress(glowUp).isDone(), "Glow ink in paint gives Glow Up");
+        helper.succeed();
+    }
 }
