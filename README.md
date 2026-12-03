@@ -11,3 +11,5 @@ INTEGRATION
 - Sable
 
 This mod is in a beta state and may contain bugs, and features are subject to change or removal. Always back-up your worlds.
+
+Available on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/prolific-painting) 
