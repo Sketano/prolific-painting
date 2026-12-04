@@ -72,9 +72,10 @@ dependencies {
     compileOnly files(rootProject.file('libs/flywheel-api-1.0.6.jar'))
 }
 
-// Ship the license inside the jar.
+// Ship both licenses inside the jar: MIT for the code, All Rights Reserved for the assets.
 tasks.named('jar') {
     from(rootProject.file('LICENSE')) { rename { "LICENSE_${mod_id}" } }
+    from(rootProject.file('ASSETS-LICENSE')) { rename { "ASSETS-LICENSE_${mod_id}" } }
     // GameTests and their empty test rooms are for development only: the dev runs use the source
     // set directly, so players never get them (they'd show up in /place and /test).
     exclude 'com/prolificpainting/neoforge/gametest/**'

@@ -2,7 +2,7 @@ package com.prolificpainting.compat.distanthorizons;
 
 import com.prolificpainting.ModContent;
 import com.prolificpainting.PaintSettings;
-import com.prolificpainting.painting.PaintColors;
+import com.prolificpainting.color.PaintColors;
 import com.prolificpainting.painting.PaintEntry;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.DyeColor;
