@@ -232,16 +232,7 @@ public final class ProlificPaintingNeoForgeClient {
                         ? ToolArmPoses.PAINT_GUN.getValue() : null;
             }
         }, ModContent.paintGun.get());
-        // Scrubbing Sponge: moves up and down in first person while scrubbing (added on top of vanilla's hand placement).
-        event.registerItem(new IClientItemExtensions() {
-            @Override
-            public boolean applyForgeHandTransform(com.mojang.blaze3d.vertex.PoseStack poseStack, net.minecraft.client.player.LocalPlayer player,
-                    net.minecraft.world.entity.HumanoidArm arm, ItemStack itemInHand, float partialTick, float equipProcess, float swingProcess) {
-                float offset = com.sketano.prolificpainting.sponge.client.ScrubBob.offset(partialTick);
-                if (offset != 0f) poseStack.translate(0f, offset, 0f);
-                return false; // vanilla still places the hand as usual
-            }
-        }, ModContent.scrubbingSponge.get());
+        // First-person tool motion (the sponge scrub included) is drawn by the shared ItemInHandRendererMixin.
     }
 
     /** The paint bucket item swaps to its "filled" model when it holds paint. */

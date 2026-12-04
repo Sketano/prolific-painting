@@ -100,6 +100,8 @@ public final class ModRegistration {
         // Sounds
         ModContent.sprayLoopSound = r.register(Registries.SOUND_EVENT, ModContent.SPRAY_SOUND_ID,
                 () -> SoundEvent.createVariableRangeEvent(ProlificPainting.id(ModContent.SPRAY_SOUND_ID)));
+        ModContent.sprayRattleSound = r.register(Registries.SOUND_EVENT, ModContent.SPRAY_RATTLE_SOUND_ID,
+                () -> SoundEvent.createVariableRangeEvent(ProlificPainting.id(ModContent.SPRAY_RATTLE_SOUND_ID)));
     }
 
     private static <D> Supplier<DataComponentType<D>> component(Registrar r, String id, UnaryOperator<DataComponentType.Builder<D>> builder) {

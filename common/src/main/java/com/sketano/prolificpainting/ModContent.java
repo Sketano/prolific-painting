@@ -17,6 +17,8 @@ public final class ModContent {
     public static Supplier<? extends Block> paintCauldron;
     public static Supplier<? extends Block> paintBucketBlock;
     public static Supplier<net.minecraft.sounds.SoundEvent> sprayLoopSound;
+    /** The spray can being shaken before spraying after a pause. */
+    public static Supplier<net.minecraft.sounds.SoundEvent> sprayRattleSound;
     public static Supplier<net.minecraft.core.component.DataComponentType<com.sketano.prolificpainting.painted.PaintedBlock>> paintedBlock;
     /** Distant Horizons stand-in; never placed in the world. */
     public static Supplier<? extends com.sketano.prolificpainting.compat.distanthorizons.LodPaintBlock> lodPaintBlock;
@@ -38,6 +40,7 @@ public final class ModContent {
     public static final String PAINT_BUCKET_ID = "paint_bucket";
     public static final String LOD_PAINT_ID = "lod_paint";
     public static final String SPRAY_SOUND_ID = "item.spray_can.spray";
+    public static final String SPRAY_RATTLE_SOUND_ID = "item.spray_can.rattle";
     public static final String PAINTED_ID = "painted";
     public static final String PAINT_ROLLER_ID = "paint_roller";
     public static final String SPRAY_CAN_ID = "spray_can";

@@ -50,7 +50,6 @@ public final class HeldToolClient {
             HOLDING_ENTITIES.clear();
             return;
         }
-        bopOnShot(mc, player);
         boolean down = mc.screen == null && mc.options.keyUse.isDown();
         if (!down) press = Press.NONE;
         else if (press == Press.PROBING) press = Press.BLOCKED; // the block took the click
@@ -60,23 +59,6 @@ public final class HeldToolClient {
             sentActive = active;
             sendToServer.accept(new HoldToolPayload(active, hand == null || hand == InteractionHand.MAIN_HAND));
             if (active) HOLDING_ENTITIES.add(player.getId()); else HOLDING_ENTITIES.remove(player.getId());
-        }
-    }
-
-    /** Gun cooldown seen last tick, per hand: a new cooldown means a shot was just fired. */
-    private static final boolean[] GUN_COOLING = new boolean[2];
-
-    /**
-     * Each paint gun shot dips the gun in first person and brings it back up (the "bop" an ender pearl
-     * gives), started when the shot's cooldown begins. Client option animatePaintGun.
-     */
-    private static void bopOnShot(Minecraft mc, LocalPlayer player) {
-        for (InteractionHand h : InteractionHand.values()) {
-            ItemStack stack = player.getItemInHand(h);
-            boolean cooling = stack.is(com.sketano.prolificpainting.ModContent.paintGun.get()) && player.getCooldowns().isOnCooldown(stack.getItem());
-            int i = h.ordinal();
-            if (cooling && !GUN_COOLING[i] && com.sketano.prolificpainting.PaintSettings.animatePaintGun) mc.gameRenderer.itemInHandRenderer.itemUsed(h);
-            GUN_COOLING[i] = cooling;
         }
     }
 

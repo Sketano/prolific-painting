@@ -34,7 +34,7 @@ public final class RollerSpin {
     private static final HandAnimationStates<State> STATES = new HandAnimationStates<>(State::new);
 
     private static final class State {
-        float angle, previousAngle, speed;
+        float angle, previousAngle, speed, previousSpeed;
     }
 
     private RollerSpin() {}
@@ -65,6 +65,7 @@ public final class RollerSpin {
             Vec3 motion = player.position().subtract(player.xo, player.yo, player.zo);
             target = Math.min(MAX_SPEED, MIN_SPEED + (float) motion.length() * SPEED_PER_BLOCK);
         }
+        state.previousSpeed = state.speed;
         state.speed += (target - state.speed) * EASE;
         if (!rolling && state.speed < STOPPED) state.speed = 0;
         state.previousAngle = state.angle;
@@ -77,5 +78,16 @@ public final class RollerSpin {
         State state = STATES.forRender(stack);
         if (state == null) return 0f;
         return state.previousAngle + (state.angle - state.previousAngle) * partialTick;
+    }
+
+    /**
+     * How hard the roller is working right now, smoothed between ticks: 0 at rest, 1 at the
+     * slowest rolling speed (standing still), up to {@link #MAX_SPEED}/{@link #MIN_SPEED} at full
+     * speed. Eases in and out with the spin, so the first-person push follows it (HandMotion).
+     */
+    public static float effort(ItemStack stack, float partialTick) {
+        State state = STATES.forRender(stack);
+        if (state == null) return 0f;
+        return (state.previousSpeed + (state.speed - state.previousSpeed) * partialTick) / MIN_SPEED;
     }
 }

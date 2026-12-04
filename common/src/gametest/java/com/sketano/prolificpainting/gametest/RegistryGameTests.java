@@ -22,7 +22,7 @@ public final class RegistryGameTests {
             BuiltInRegistries.ITEM, List.of("paint_bucket", "paint_roller", "spray_can", "icon", "palette", "paint_gun", "scrubbing_sponge"),
             BuiltInRegistries.ENTITY_TYPE, List.of("paint_glob"),
             BuiltInRegistries.DATA_COMPONENT_TYPE, List.of("paint", "palette", "bucket_open", "painted"),
-            BuiltInRegistries.SOUND_EVENT, List.of("item.spray_can.spray"),
+            BuiltInRegistries.SOUND_EVENT, List.of("item.spray_can.spray", "item.spray_can.rattle"),
             BuiltInRegistries.TRIGGER_TYPES, List.of("painted", "made_glow_paint"),
             BuiltInRegistries.CREATIVE_MODE_TAB, List.of("main"));
 

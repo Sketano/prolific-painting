@@ -4,5 +4,11 @@
     "sounds": [
       { "name": "prolificpainting:item/spray_can/spray", "preload": true }
     ]
+  },
+  "item.spray_can.rattle": {
+    "subtitle": "subtitles.prolificpainting.item.spray_can.rattle",
+    "sounds": [
+      { "name": "minecraft:item.brush.brushing.generic", "type": "event" }
+    ]
   }
 }

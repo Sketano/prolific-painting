@@ -111,12 +111,18 @@ public final class PaintSettings {
     public static volatile boolean claimCheck = true;
 
     // --- Client: animation ---
-    /** The spray can's nozzle presses down while spraying. */
+    /** The spray can's nozzle presses down while spraying; first-person rattle and sputter shakes. */
     public static volatile boolean animateSprayCan = true;
-    /** Third-person aiming pose while firing the paint gun. */
+    /** Third-person aiming pose while firing the paint gun; first-person recoil and Spray tremble. */
     public static volatile boolean animatePaintGun = true;
     /** First-person up-and-down scrubbing motion of the Scrubbing Sponge. */
     public static volatile boolean animateScrubbingSponge = true;
+    /** First-person brush dab on each stroke, and the paint drip after dipping a brush. */
+    public static volatile boolean animateBrush = true;
+    /** First-person palette pose in the off hand: tilted toward you, lifts while a tool is in the main hand, bumps on slot switch. */
+    public static volatile boolean animatePalette = true;
+    /** First-person dip of a tool or palette when it's filled from a paint cauldron or bucket. */
+    public static volatile boolean animateDipping = true;
     /** Paint meter: a bar on paint tools in slots showing how much paint is left. */
     public static volatile boolean showPaintMeter = true;
     /** Break and mining particles of painted blocks wear the paint (glow paint's glow). */
@@ -155,7 +161,7 @@ public final class PaintSettings {
     public static volatile double paintBrightness = DEFAULT_PAINT_BRIGHTNESS;
 
     public static final boolean DEFAULT_ANIMATE_ROLLER = true;
-    /** Spin the roller's paint cylinder while rolling. Off for players who prefer less motion. */
+    /** Spin the roller's paint cylinder while rolling, and its first-person push. Off for players who prefer less motion. */
     public static volatile boolean animateRoller = DEFAULT_ANIMATE_ROLLER;
 
     public static volatile boolean showSplotches = true;

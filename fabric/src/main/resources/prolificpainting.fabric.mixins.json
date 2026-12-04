@@ -20,7 +20,6 @@
     "client.FallingBlockRendererMixin",
     "client.GuiGraphicsMixin",
     "client.HumanoidModelMixin",
-    "client.ItemInHandRendererMixin",
     "client.MinecraftMixin",
     "client.SkullBlockRendererAccessor",
     "client.TextureAtlasMixin"

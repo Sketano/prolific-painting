@@ -21,6 +21,7 @@ import com.sketano.prolificpainting.painting.PaintManager;
 import com.sketano.prolificpainting.palette.PaletteContents;
 import com.sketano.prolificpainting.tools.PaintLoad;
 import com.sketano.prolificpainting.tools.PaintTools;
+import com.sketano.prolificpainting.tools.ToolEvents;
 import com.sketano.prolificpainting.tools.PaintTooltips;
 import java.util.OptionalInt;
 import java.util.function.Predicate;
@@ -107,6 +108,8 @@ public final class PaintInteractions {
                     paintEffects(server, pos, face, source.paint().color());
                     source.use(1);
                     com.sketano.prolificpainting.advancement.PaintAdvancements.painted(player);
+                } else if (level.isClientSide() && !player.getCooldowns().isOnCooldown(stack.getItem())) {
+                    ToolEvents.clientBrushStroke.accept(player, hand); // first-person dab
                 }
                 // Always "ours" while there's paint, so archaeology brushing doesn't start.
                 return InteractionResult.sidedSuccess(level.isClientSide());
@@ -144,8 +147,9 @@ public final class PaintInteractions {
             if (source == null) return null;
             EntityHitResult hit = EntityPainting.target(player, 0);
             if (hit == null) return null;
-            if (!level.isClientSide() && !player.getCooldowns().isOnCooldown(stack.getItem())) {
-                EntityPainting.paint(player, (LivingEntity) hit.getEntity(), hit.getLocation(), source);
+            if (!player.getCooldowns().isOnCooldown(stack.getItem())) {
+                if (!level.isClientSide()) EntityPainting.paint(player, (LivingEntity) hit.getEntity(), hit.getLocation(), source);
+                else ToolEvents.clientBrushStroke.accept(player, hand);
             }
             return InteractionResult.sidedSuccess(level.isClientSide());
         }
@@ -166,7 +170,9 @@ public final class PaintInteractions {
         if (stack.is(Items.BRUSH)) {
             PaintTools.Source source = PaintTools.source(player, hand);
             if (source == null) return null;
-            if (!level.isClientSide() && !player.getCooldowns().isOnCooldown(stack.getItem())) {
+            if (level.isClientSide() && !player.getCooldowns().isOnCooldown(stack.getItem())) {
+                ToolEvents.clientBrushStroke.accept(player, hand);
+            } else if (!level.isClientSide() && !player.getCooldowns().isOnCooldown(stack.getItem())) {
                 EntityHitResult hit = EntityPainting.target(player, 0);
                 var at = hit != null && hit.getEntity() == target ? hit.getLocation() : target.getBoundingBox().getCenter();
                 EntityPainting.paint(player, living, at, source);
@@ -333,6 +339,8 @@ public final class PaintInteractions {
             // Short pause before a tool can paint (vanilla item cooldown: synced, and shown on the hotbar).
             // Not for palettes: they don't paint themselves, and a cooldown would block switching slots.
             if (PaintSettings.dipCooldownTicks > 0 && PaintTools.isTool(stack)) player.getCooldowns().addCooldown(stack.getItem(), PaintSettings.dipCooldownTicks);
+        } else {
+            ToolEvents.clientDipped.dipped(player, stack, PaintColors.rgb(colorIndex)); // first-person dip (and the brush's drip)
         }
         return InteractionResult.sidedSuccess(level.isClientSide());
     }

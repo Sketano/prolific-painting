@@ -19,6 +19,9 @@ import com.sketano.prolificpainting.spray.client.SprayLoopSound;
 import com.sketano.prolificpainting.spray.client.SprayPush;
 import com.sketano.prolificpainting.tools.PaintTools;
 import com.sketano.prolificpainting.tools.PaintTooltips;
+import com.sketano.prolificpainting.tools.ToolEvents;
+import com.sketano.prolificpainting.tools.client.BrushDrip;
+import com.sketano.prolificpainting.tools.client.HandMotion;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockColor;
@@ -50,6 +53,8 @@ public final class ClientHooks {
         PaintSettings.onTextureSettingsChanged = () -> Minecraft.getInstance().execute(() -> Minecraft.getInstance().reloadResourcePacks());
         PaintInteractions.clientIsPainted = ClientPaintCache::isPainted;
         PaintMapColors.clientPaint = PaintLookup::get;
+        ToolEvents.clientDipped = HandMotion::dipped;
+        ToolEvents.clientBrushStroke = HandMotion::brushStroke;
     }
 
     /** End of every client tick. Each feature returns at once when it has nothing to do. */
@@ -58,6 +63,8 @@ public final class ClientHooks {
         RollerSpin.tick();
         SprayPush.tick();
         ScrubBob.tick();
+        HandMotion.tick();
+        BrushDrip.tick();
         ClientSplotches.tick(PaintSettings.rainWashMultiplier, PaintSettings.waterWashMultiplier);
         SplotchTextures.tick();
         SkullPainting.tick();

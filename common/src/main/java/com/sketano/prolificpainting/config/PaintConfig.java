@@ -34,7 +34,7 @@ public final class PaintConfig {
     public static final ModConfigSpec SERVER_SPEC;
     private static final ModConfigSpec.BooleanValue PAINT_REVEALS_INVISIBLE;
     private static final ModConfigSpec.DoubleValue PAINT_BRIGHTNESS;
-    private static final ModConfigSpec.BooleanValue ANIMATE_ROLLER, ANIMATE_SPRAY_CAN, ANIMATE_PAINT_GUN, ANIMATE_SCRUBBING_SPONGE, SHOW_PAINT_METER, PAINTED_PARTICLES, SHOW_SPLOTCHES, SPLOTCHES_WHERE_HIT, PAINT_BLOCK_ENTITIES;
+    private static final ModConfigSpec.BooleanValue ANIMATE_ROLLER, ANIMATE_SPRAY_CAN, ANIMATE_PAINT_GUN, ANIMATE_SCRUBBING_SPONGE, ANIMATE_BRUSH, ANIMATE_PALETTE, ANIMATE_DIPPING, SHOW_PAINT_METER, PAINTED_PARTICLES, SHOW_SPLOTCHES, SPLOTCHES_WHERE_HIT, PAINT_BLOCK_ENTITIES;
     private static final ModConfigSpec.DoubleValue SPRAY_SOUND_VOLUME;
 
     static {
@@ -161,21 +161,27 @@ public final class PaintConfig {
                 .defineInRange("paintBrightness", PaintSettings.DEFAULT_PAINT_BRIGHTNESS,
                         PaintSettings.MIN_PAINT_BRIGHTNESS, PaintSettings.MAX_PAINT_BRIGHTNESS);
         ANIMATE_ROLLER = client
-                .comment("Spin the paint roller's cylinder while rolling. Turn off for less motion on screen.")
+                .comment("Spin the paint roller's cylinder while rolling, and push it back and forth in first person. Turn off for less motion on screen.")
                 .translation(key + "animateRoller")
                 .define("animateRoller", PaintSettings.DEFAULT_ANIMATE_ROLLER);
         SPRAY_SOUND_VOLUME = client.comment("Volume of the spray can's hiss (0 = silent), on top of the Players volume slider.")
                 .translation(key + "spraySoundVolume").defineInRange("spraySoundVolume", PaintSettings.DEFAULT_SPRAY_SOUND_VOLUME, 0.0, 1.0);
-        ANIMATE_SPRAY_CAN = client.comment("Press the spray can's nozzle down while spraying.").translation(key + "animateSprayCan")
+        ANIMATE_SPRAY_CAN = client.comment("Press the spray can's nozzle down while spraying, and shake the can in first person when you start after a pause and when it runs dry.").translation(key + "animateSprayCan")
                 .define("animateSprayCan", true);
         SHOW_PAINT_METER = client.comment("Show a paint meter on paint tools, palettes and buckets in slots (bar length = paint left, colored like the paint).")
                 .translation(key + "showPaintMeter").define("showPaintMeter", true);
         PAINTED_PARTICLES = client.comment("Particles from breaking or mining a painted block take the paint's color (glow paint's particles glow).")
                 .translation(key + "paintedParticles").define("paintedParticles", true);
-        ANIMATE_PAINT_GUN = client.comment("Raise the arm to aim while firing the paint gun (third person).").translation(key + "animatePaintGun")
+        ANIMATE_PAINT_GUN = client.comment("Raise the arm to aim while firing the paint gun (third person), and kick back on each shot or tremble with Spray (first person).").translation(key + "animatePaintGun")
                 .define("animatePaintGun", true);
         ANIMATE_SCRUBBING_SPONGE = client.comment("Move the Scrubbing Sponge up and down while scrubbing (first person). Turn off for less motion on screen.")
                 .translation(key + "animateScrubbingSponge").define("animateScrubbingSponge", true);
+        ANIMATE_BRUSH = client.comment("Dab the brush forward each time it paints (first person), and let paint drip from it after dipping.")
+                .translation(key + "animateBrush").define("animateBrush", true);
+        ANIMATE_PALETTE = client.comment("Hold the palette tilted toward you in the off hand, lifted while a paint tool is in the main hand, with a bump when it switches paint (first person).")
+                .translation(key + "animatePalette").define("animatePalette", true);
+        ANIMATE_DIPPING = client.comment("Dip a tool or palette down briefly when it is filled from a paint cauldron or bucket (first person).")
+                .translation(key + "animateDipping").define("animateDipping", true);
         SHOW_SPLOTCHES = client.comment("Draw paint splotches on mobs and players.").translation(key + "showSplotches")
                 .define("showSplotches", true);
         SPLOTCHES_WHERE_HIT = client.comment("Put paint splotches where the paint hit the body. Off: a random spot on the mob.")
@@ -251,6 +257,9 @@ public final class PaintConfig {
             PaintSettings.animateSprayCan = ANIMATE_SPRAY_CAN.get();
             PaintSettings.animatePaintGun = ANIMATE_PAINT_GUN.get();
             PaintSettings.animateScrubbingSponge = ANIMATE_SCRUBBING_SPONGE.get();
+            PaintSettings.animateBrush = ANIMATE_BRUSH.get();
+            PaintSettings.animatePalette = ANIMATE_PALETTE.get();
+            PaintSettings.animateDipping = ANIMATE_DIPPING.get();
             PaintSettings.showPaintMeter = SHOW_PAINT_METER.get();
             PaintSettings.paintedParticles = PAINTED_PARTICLES.get();
             PaintSettings.spraySoundVolume = SPRAY_SOUND_VOLUME.get();
