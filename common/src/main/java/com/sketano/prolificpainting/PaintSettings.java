@@ -119,6 +119,8 @@ public final class PaintSettings {
     public static volatile boolean animateScrubbingSponge = true;
     /** Paint meter: a bar on paint tools in slots showing how much paint is left. */
     public static volatile boolean showPaintMeter = true;
+    /** Break and mining particles of painted blocks wear the paint (glow paint's glow). */
+    public static volatile boolean paintedParticles = true;
 
     // --- Client: sound ---
     /** Volume of the spray can's hiss, on top of the Players volume slider. */

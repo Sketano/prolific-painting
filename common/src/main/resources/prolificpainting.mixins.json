@@ -6,7 +6,8 @@
   "client": [
     "BlockEntityRenderDispatcherMixin",
     "AdvancementWidgetMixin",
-    "AdvancementToastMixin"
+    "AdvancementToastMixin",
+    "TerrainParticleMixin"
   ],
   "injectors": {
     "defaultRequire": 1

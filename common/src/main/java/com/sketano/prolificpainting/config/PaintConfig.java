@@ -34,7 +34,7 @@ public final class PaintConfig {
     public static final ModConfigSpec SERVER_SPEC;
     private static final ModConfigSpec.BooleanValue PAINT_REVEALS_INVISIBLE;
     private static final ModConfigSpec.DoubleValue PAINT_BRIGHTNESS;
-    private static final ModConfigSpec.BooleanValue ANIMATE_ROLLER, ANIMATE_SPRAY_CAN, ANIMATE_PAINT_GUN, ANIMATE_SCRUBBING_SPONGE, SHOW_PAINT_METER, SHOW_SPLOTCHES, SPLOTCHES_WHERE_HIT, PAINT_BLOCK_ENTITIES;
+    private static final ModConfigSpec.BooleanValue ANIMATE_ROLLER, ANIMATE_SPRAY_CAN, ANIMATE_PAINT_GUN, ANIMATE_SCRUBBING_SPONGE, SHOW_PAINT_METER, PAINTED_PARTICLES, SHOW_SPLOTCHES, SPLOTCHES_WHERE_HIT, PAINT_BLOCK_ENTITIES;
     private static final ModConfigSpec.DoubleValue SPRAY_SOUND_VOLUME;
 
     static {
@@ -170,6 +170,8 @@ public final class PaintConfig {
                 .define("animateSprayCan", true);
         SHOW_PAINT_METER = client.comment("Show a paint meter on paint tools, palettes and buckets in slots (bar length = paint left, colored like the paint).")
                 .translation(key + "showPaintMeter").define("showPaintMeter", true);
+        PAINTED_PARTICLES = client.comment("Particles from breaking or mining a painted block take the paint's color (glow paint's particles glow).")
+                .translation(key + "paintedParticles").define("paintedParticles", true);
         ANIMATE_PAINT_GUN = client.comment("Raise the arm to aim while firing the paint gun (third person).").translation(key + "animatePaintGun")
                 .define("animatePaintGun", true);
         ANIMATE_SCRUBBING_SPONGE = client.comment("Move the Scrubbing Sponge up and down while scrubbing (first person). Turn off for less motion on screen.")
@@ -250,6 +252,7 @@ public final class PaintConfig {
             PaintSettings.animatePaintGun = ANIMATE_PAINT_GUN.get();
             PaintSettings.animateScrubbingSponge = ANIMATE_SCRUBBING_SPONGE.get();
             PaintSettings.showPaintMeter = SHOW_PAINT_METER.get();
+            PaintSettings.paintedParticles = PAINTED_PARTICLES.get();
             PaintSettings.spraySoundVolume = SPRAY_SOUND_VOLUME.get();
             PaintSettings.paintBlockEntities = PAINT_BLOCK_ENTITIES.get();
             // Brightness is baked into the paintable textures, so rebuild them right away.

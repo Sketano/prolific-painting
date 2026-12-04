@@ -101,6 +101,8 @@
   "prolificpainting.configuration.paintOnMaps": "Paint on Maps",
   "prolificpainting.configuration.paintRevealsInvisible": "Paint Shows on Invisible Mobs",
   "prolificpainting.configuration.showPaintMeter": "Paint Meter",
+  "prolificpainting.configuration.paintedParticles": "Painted Particles",
+  "prolificpainting.configuration.paintedParticles.tooltip": "Particles from breaking or mining a painted block take the paint's color. Glow paint's particles glow.",
   "prolificpainting.configuration.paintedSaplingTrees": "Painted Saplings Grow Painted Trees",
   "prolificpainting.configuration.sablePaint": "Paint on Sable Sub-levels",
   "prolificpainting.configuration.dipCooldownTicks": "Cooldown after dipping",
