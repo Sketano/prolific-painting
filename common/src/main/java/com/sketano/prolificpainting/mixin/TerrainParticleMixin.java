@@ -42,12 +42,13 @@ abstract class TerrainParticleMixin extends TextureSheetParticle implements Pain
         PaintEntry paint = PaintedParticles.paintAt(state, pos);
         if (paint == null) return;
         int rgb = paint.color();
+        boolean glow = paint.glow();
         // Replaces vanilla's block tint (grass, leaves), as painted blocks do.
-        rCol = PaintedParticles.channel((rgb >> 16) & 0xFF);
-        gCol = PaintedParticles.channel((rgb >> 8) & 0xFF);
-        bCol = PaintedParticles.channel(rgb & 0xFF);
+        rCol = PaintedParticles.channel((rgb >> 16) & 0xFF, glow);
+        gCol = PaintedParticles.channel((rgb >> 8) & 0xFF, glow);
+        bCol = PaintedParticles.channel(rgb & 0xFF, glow);
         prolificpainting$painted = true;
-        prolificpainting$glow = paint.glow();
+        prolificpainting$glow = glow;
         prolificpainting$repaint();
     }
 

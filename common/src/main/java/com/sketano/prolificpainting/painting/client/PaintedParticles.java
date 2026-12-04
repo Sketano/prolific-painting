@@ -32,9 +32,13 @@ public final class PaintedParticles {
         return paint != null && PaintFamilies.keepsPaint(paint.block(), state) ? paint : null;
     }
 
-    /** One colour channel of a painted particle (0..1), from the paint's 0..255 channel. */
-    public static float channel(int value) {
-        return VANILLA_PARTICLE_SHADE * value / 255f;
+    /**
+     * One colour channel of a painted particle (0..1), from the paint's 0..255 channel. Glow paint
+     * skips vanilla's darkening, as glowing blocks skip shading: darkened, its particles looked dull
+     * next to the glowing block even at full light (Sketano's test, Dec 4).
+     */
+    public static float channel(int value, boolean glow) {
+        return (glow ? 1f : VANILLA_PARTICLE_SHADE) * value / 255f;
     }
 
     /** The paintable copy of the particle's texture (the texture itself if it has none: then it's only tinted). */
