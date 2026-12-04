@@ -86,6 +86,10 @@ dependencies {
     // Compile-only APIs of optional integrations (see libs/README.txt). Never shipped.
     compileOnly files(rootProject.file('libs/distanthorizons-api-3.3.3.jar'))
     compileOnly files(rootProject.file('libs/jade-api-15.10.6.jar'))
+    // DH internals for fabric/compat/distanthorizons/PaintAwareChunkWrapper: the shared core interfaces, plus a
+    // stand-in for DH's Fabric chunk wrapper (its real class uses Fabric's runtime names). See libs/README.txt.
+    compileOnly files(rootProject.file('libs/distanthorizons-internals-3.3.3.jar'))
+    compileOnly files(rootProject.file('libs/distanthorizons-fabric-stub-3.4.0.jar'))
 }
 
 processResources {

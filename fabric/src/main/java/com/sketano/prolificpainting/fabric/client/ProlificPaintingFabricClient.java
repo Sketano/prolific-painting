@@ -73,6 +73,7 @@ public final class ProlificPaintingFabricClient implements ClientModInitializer 
         // stack vanilla picked (block entity data included); we only add the paint.
         ClientPickBlockApplyCallback.EVENT.register((player, hit, stack) -> PaintedBlockPick.paintPicked(stack));
         registerRendering();
+        if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("distanthorizons")) DistantHorizonsFabricClient.init();
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> ClientHooks.onClientTick());
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClientHooks.onLoggedOut());

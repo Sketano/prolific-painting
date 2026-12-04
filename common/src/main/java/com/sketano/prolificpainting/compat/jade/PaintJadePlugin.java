@@ -7,7 +7,8 @@ import net.minecraft.world.level.block.Block;
 
 /**
  * Jade integration: "Painted: Lime (Glowing)" on painted blocks, and a painted icon. Jade finds and loads this class
- * itself, only when Jade is installed. Client-only: the client already knows the paint of nearby
+ * itself, only when Jade is installed: on NeoForge through the @WailaPlugin annotation, on Fabric
+ * through the "jade" entrypoint in fabric.mod.json. Client-only: the client already knows the paint of nearby
  * blocks, so there's nothing to send from the server. Jade adds an on/off toggle in its settings.
  */
 @WailaPlugin

@@ -63,6 +63,10 @@ public final class ProlificPaintingFabric implements ModInitializer {
         UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> orPass(PaintInteractions.onSneakUseOnEntity(player, level,
                 hand, player.getItemInHand(hand), entity)));
 
+        // Optional: only touches Distant Horizons classes when DH is installed.
+        if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("distanthorizons")) {
+            com.sketano.prolificpainting.fabric.compat.distanthorizons.DistantHorizonsFabric.init();
+        }
         CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> PaintCommand.register(dispatcher));
         ServerTickEvents.END_SERVER_TICK.register(ServerHooks::onServerTick);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> ServerHooks.onServerStopped());
