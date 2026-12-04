@@ -14,6 +14,9 @@ All notable changes to Prolific Painting, newest first. Written for players and 
 - A tool held next to a palette or a paint bucket no longer shows its own paint meter, since it paints from the palette or bucket (which shows its own meter).
 - Scrubbing the last paint off a chunk now leaves no empty paint record behind.
 - For addon and modpack developers: the mod's Java code moved from `com.prolificpainting` to `com.sketano.prolificpainting`. Nothing changes in game, and worlds, configs, datapacks and item IDs are untouched.
+
+## 0.1.4-beta
+
 - The mod's code is now MIT licensed. Art, models and sounds stay All Rights Reserved. The mod list shows both, and both license files ship in the jar.
 - Painted pistons keep their paint when they retract, and the piston head now wears the piston's paint. Painting or scrubbing an extended piston covers both base and head. (#2)
 - Blocks pushed by a piston, or pulled by a sticky piston, keep their paint. Blocks a piston breaks still lose it.
