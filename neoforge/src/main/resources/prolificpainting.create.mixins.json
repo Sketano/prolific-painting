@@ -2,7 +2,7 @@
   "required": false,
   "minVersion": "0.8",
   "package": "com.sketano.prolificpainting.neoforge.compat.create.mixin",
-  "plugin": "com.sketano.prolificpainting.neoforge.compat.OptionalModMixinPlugin",
+  "plugin": "com.sketano.prolificpainting.neoforge.compat.NeoForgeOptionalModMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "ContraptionMixin"

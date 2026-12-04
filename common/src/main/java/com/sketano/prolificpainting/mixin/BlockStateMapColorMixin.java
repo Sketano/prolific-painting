@@ -1,4 +1,4 @@
-package com.sketano.prolificpainting.neoforge.mixin;
+package com.sketano.prolificpainting.mixin;
 
 import com.sketano.prolificpainting.painting.PaintMapColors;
 import net.minecraft.core.BlockPos;

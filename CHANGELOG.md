@@ -4,6 +4,7 @@ All notable changes to Prolific Painting, newest first. Written for players and 
 
 ## Unreleased
 
+- Groundwork for the upcoming Fabric version: shared code reorganised so both versions behave the same. Nothing changes in game.
 - For addon and modpack developers: the mod's Java code moved from `com.prolificpainting` to `com.sketano.prolificpainting`. Nothing changes in game, and worlds, configs, datapacks and item IDs are untouched.
 - The mod's code is now MIT licensed. Art, models and sounds stay All Rights Reserved. The mod list shows both, and both license files ship in the jar.
 - Painted pistons keep their paint when they retract, and the piston head now wears the piston's paint. Painting or scrubbing an extended piston covers both base and head. (#2)

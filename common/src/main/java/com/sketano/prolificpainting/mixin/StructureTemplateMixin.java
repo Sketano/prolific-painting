@@ -1,4 +1,4 @@
-package com.sketano.prolificpainting.neoforge.mixin;
+package com.sketano.prolificpainting.mixin;
 
 import com.sketano.prolificpainting.painted.StructurePaint;
 import java.util.List;
@@ -21,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Paint in structure templates. There is no NeoForge hook for templates, so four small injections
+ * Paint in structure templates. Neither loader has a hook for templates, so four small injections
  * (all at the end of their method, nothing vanilla does is changed). Logic: {@link StructurePaint}.
  */
 @Mixin(StructureTemplate.class)

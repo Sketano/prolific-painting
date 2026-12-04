@@ -20,6 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * with empty model data; this only swaps that one argument for model data holding the paint, which
  * our wrapped block models already understand. Optional (require = 0): if another mod changes this
  * renderer, falling blocks just look unpainted while they fall.
+ * NeoForge only: it passes the paint through NeoForge's model data. Fabric needs its own version.
  */
 @Mixin(FallingBlockRenderer.class)
 public abstract class FallingBlockRendererMixin {

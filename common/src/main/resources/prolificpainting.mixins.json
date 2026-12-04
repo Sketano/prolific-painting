@@ -1,11 +1,10 @@
 {
   "required": true,
   "minVersion": "0.8",
-  "package": "com.sketano.prolificpainting.neoforge.mixin",
+  "package": "com.sketano.prolificpainting.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
     "BlockEntityRenderDispatcherMixin",
-    "FallingBlockRendererMixin",
     "AdvancementWidgetMixin",
     "AdvancementToastMixin"
   ],

@@ -3,48 +3,34 @@ package com.sketano.prolificpainting.neoforge.client;
 import com.sketano.prolificpainting.ModContent;
 import com.sketano.prolificpainting.PaintSettings;
 import com.sketano.prolificpainting.ProlificPainting;
-import com.sketano.prolificpainting.cauldron.PaintCauldronBlock;
-import com.sketano.prolificpainting.client.ClientPaintCache;
+import com.sketano.prolificpainting.client.ClientHooks;
 import com.sketano.prolificpainting.client.HeldToolClient;
-import com.sketano.prolificpainting.client.blockentity.BlockEntityPainting;
-import com.sketano.prolificpainting.splotch.client.ClientSplotches;
 import com.sketano.prolificpainting.splotch.client.SplotchLayer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.world.entity.EntityType;
 import net.neoforged.neoforge.network.PacketDistributor;
-import com.sketano.prolificpainting.roller.client.RollerSpin;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import com.sketano.prolificpainting.client.PaintedQuads;
 import com.sketano.prolificpainting.client.texture.PaintableOverlaySource;
-import com.sketano.prolificpainting.client.texture.PaintableSprites;
 import com.sketano.prolificpainting.client.texture.RetimedTextureSource;
-import com.sketano.prolificpainting.bucket.BucketContents;
-import com.sketano.prolificpainting.bucket.PaintBucketBlock;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.InteractionHand;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import org.jetbrains.annotations.Nullable;
 import com.sketano.prolificpainting.client.texture.PaintableTextureSource;
-import com.sketano.prolificpainting.color.PaintColors;
-import com.sketano.prolificpainting.interaction.PaintInteractions;
-import com.sketano.prolificpainting.tools.PaintTools;
-import com.sketano.prolificpainting.tools.PaintTooltips;
 import java.util.Map;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.inventory.InventoryMenu;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.item.Item;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -62,11 +48,14 @@ import net.neoforged.neoforge.client.model.BakedModelWrapper;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
-import com.sketano.prolificpainting.splotch.client.SplotchTextures;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 
-/** NeoForge client entry point. Never loaded on a dedicated server. */
+/**
+ * NeoForge client entry point: event wiring and NeoForge-only rendering hooks (model wrapping,
+ * item renderers, arm poses). What the general events do is in shared ClientHooks. Never loaded on
+ * a dedicated server.
+ */
 @Mod(value = ProlificPainting.MOD_ID, dist = Dist.CLIENT)
 public final class ProlificPaintingNeoForgeClient {
     private static final ModelResourceLocation VANILLA_BRUSH = ModelResourceLocation.inventory(ResourceLocation.withDefaultNamespace("brush"));
@@ -75,8 +64,7 @@ public final class ProlificPaintingNeoForgeClient {
     public ProlificPaintingNeoForgeClient(IEventBus modBus, ModContainer container) {
         // In-game config screen (Mods → Prolific Painting → Config).
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
-        PaintSettings.onTextureSettingsChanged = () -> Minecraft.getInstance().execute(() -> Minecraft.getInstance().reloadResourcePacks());
-        PaintInteractions.clientIsPainted = ClientPaintCache::isPainted;
+        ClientHooks.init();
         // NeoForge quads can also switch off ambient occlusion per face: glow paint looks evenly lit.
         PaintedQuads.quadMaker = (original, vertices, sprite, tintIndex, glow) -> new BakedQuad(vertices, tintIndex, original.getDirection(), sprite,
                 !glow && original.isShade(), !glow && original.hasAmbientOcclusion());
@@ -90,24 +78,12 @@ public final class ProlificPaintingNeoForgeClient {
         modBus.addListener(ProlificPaintingNeoForgeClient::registerItemColors);
         modBus.addListener((net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent event) -> {
             net.neoforged.neoforge.client.IItemDecorator meter = (graphics, font, stack, x, y) -> com.sketano.prolificpainting.client.PaintMeter.render(graphics, stack, x, y);
-            for (var item : java.util.List.of(Items.BRUSH, ModContent.paintRoller.get(), ModContent.sprayCan.get(), ModContent.paintGun.get(),
-                    ModContent.palette.get(), ModContent.paintBucket.get())) {
-                event.register(item, meter);
-            }
+            for (var item : ClientHooks.paintMeterItems()) event.register(item, meter);
         });
         modBus.addListener(ProlificPaintingNeoForgeClient::registerEntityRenderers);
         modBus.addListener(ProlificPaintingNeoForgeClient::clientSetup);
         modBus.addListener(ProlificPaintingNeoForgeClient::registerItemRenderers);
-        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
-            HeldToolClient.tick();
-            RollerSpin.tick();
-            com.sketano.prolificpainting.spray.client.SprayPush.tick();
-            com.sketano.prolificpainting.sponge.client.ScrubBob.tick();
-            ClientSplotches.tick(PaintSettings.rainWashMultiplier, PaintSettings.waterWashMultiplier);
-            SplotchTextures.tick();
-            com.sketano.prolificpainting.client.blockentity.SkullPainting.tick();
-            com.sketano.prolificpainting.spray.client.SprayLoopSound.clientTick();
-        });
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> ClientHooks.onClientTick());
         if (net.neoforged.fml.ModList.get().isLoaded("distanthorizons")) DistantHorizonsClient.init();
         PaintedBlockItemsClient.register();
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.InputEvent.InteractionKeyMappingTriggered event) -> {
@@ -134,19 +110,18 @@ public final class ProlificPaintingNeoForgeClient {
         });
         // Skins or paint brightness changed: splotch and painted-head textures are rebuilt on next use.
         modBus.addListener((RegisterClientReloadListenersEvent event) ->
-                event.registerReloadListener((ResourceManagerReloadListener) manager -> {
-                    SplotchTextures.clear();
-                    com.sketano.prolificpainting.client.blockentity.SkullPainting.clear();
-                }));
+                event.registerReloadListener((ResourceManagerReloadListener) manager -> ClientHooks.onResourcesReloaded()));
         HeldToolClient.sendToServer = PacketDistributor::sendToServer;
         modBus.addListener(ProlificPaintingNeoForgeClient::addSplotchLayers);
 
-        NeoForge.EVENT_BUS.addListener(ProlificPaintingNeoForgeClient::onChunkUnload);
-        NeoForge.EVENT_BUS.addListener(ProlificPaintingNeoForgeClient::onLogout);
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent event) -> {
-            if (event.getLevel().isClientSide()) com.sketano.prolificpainting.client.ClientFallingPaint.forget(event.getEntity());
+        NeoForge.EVENT_BUS.addListener((ChunkEvent.Unload event) -> {
+            if (event.getLevel().isClientSide()) ClientHooks.onChunkUnloaded(event.getChunk().getPos());
         });
-        NeoForge.EVENT_BUS.addListener(ProlificPaintingNeoForgeClient::onTooltip);
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> ClientHooks.onLoggedOut());
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent event) -> {
+            if (event.getLevel().isClientSide()) ClientHooks.onEntityLeave(event.getEntity());
+        });
+        NeoForge.EVENT_BUS.addListener((ItemTooltipEvent event) -> ClientHooks.appendTooltip(event.getItemStack(), event.getToolTip()));
     }
 
     // --- Painted blocks ---
@@ -162,24 +137,7 @@ public final class ProlificPaintingNeoForgeClient {
 
     private static void onAtlasStitched(TextureAtlasStitchedEvent event) {
         flywheelReload.run();
-        if (event.getAtlas().location().equals(InventoryMenu.BLOCK_ATLAS)) {
-            PaintableSprites.clearCache();
-        }
-        BlockEntityPainting.onAtlasStitched(event.getAtlas());
-    }
-
-    private static void onChunkUnload(ChunkEvent.Unload event) {
-        if (event.getLevel().isClientSide()) {
-            ClientPaintCache.removeChunk(event.getChunk().getPos());
-        }
-    }
-
-    private static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
-        ClientPaintCache.clear();
-        com.sketano.prolificpainting.client.ClientFallingPaint.clear();
-        ClientSplotches.clear();
-        SplotchTextures.clear();
-        com.sketano.prolificpainting.client.blockentity.SkullPainting.clear();
+        ClientHooks.onAtlasStitched(event.getAtlas());
     }
 
     /** Paint splotches on every living mob and on players (both skin models). */
@@ -288,7 +246,6 @@ public final class ProlificPaintingNeoForgeClient {
 
     /** The paint bucket item swaps to its "filled" model when it holds paint. */
     private static void clientSetup(FMLClientSetupEvent event) {
-        com.sketano.prolificpainting.painting.PaintMapColors.clientPaint = (level, pos) -> com.sketano.prolificpainting.client.PaintLookup.get(level, pos);
         // Optional: Flywheel (bundled with Create) draws machine parts; only touch its classes when it's there.
         if (net.neoforged.fml.ModList.get().isLoaded("flywheel")) {
             com.sketano.prolificpainting.client.ClientPayloadHandler.paintChanged = com.sketano.prolificpainting.neoforge.compat.flywheel.FlywheelPaint::paintChanged;
@@ -297,47 +254,21 @@ public final class ProlificPaintingNeoForgeClient {
             NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post tick) -> com.sketano.prolificpainting.neoforge.compat.flywheel.FlywheelPaint.tick());
         }
         event.enqueueWork(() -> {
-            ItemProperties.register(ModContent.paintBucket.get(), ProlificPainting.id("filled"),
-                    (stack, level, entity, seed) -> BucketContents.paint(stack) != null ? 1.0f : 0.0f);
-            // The paint gun's tank shows paint only when it has some (or a palette in the other hand supplies it).
-            ItemProperties.register(ModContent.paintGun.get(), ProlificPainting.id("filled"), (stack, level, entity, seed) -> {
-                net.minecraft.world.item.ItemStack other = entity instanceof net.minecraft.world.entity.player.Player player
-                        ? otherHand(player, stack) : net.minecraft.world.item.ItemStack.EMPTY;
-                return PaintTools.shownPaint(stack, other) != null ? 1.0f : 0.0f;
-            });
+            ItemProperties.register(ModContent.paintBucket.get(), ProlificPainting.id("filled"), ClientHooks.bucketFilled());
+            ItemProperties.register(ModContent.paintGun.get(), ProlificPainting.id("filled"), ClientHooks.paintGunFilled());
         });
     }
 
     private static void registerBlockColors(RegisterColorHandlersEvent.Block event) {
-        // Cauldron and bucket liquids: the color index is in the block state.
-        event.register((state, level, pos, tintIndex) -> tintIndex == 0
-                ? 0xFF000000 | PaintColors.rgb(state.getValue(PaintCauldronBlock.COLOR))
-                : -1, ModContent.paintCauldron.get(), ModContent.paintBucketBlock.get());
+        event.register(ClientHooks.paintLiquidColor(), ModContent.paintCauldron.get(), ModContent.paintBucketBlock.get());
     }
 
     private static void registerItemColors(RegisterColorHandlersEvent.Item event) {
-        event.register((stack, layer) -> PaintTools.tint(stack, otherHand(Minecraft.getInstance().player, stack), layer),
-                Items.BRUSH, ModContent.paintRoller.get(), ModContent.sprayCan.get(), ModContent.palette.get(), ModContent.paintBucket.get(),
-                ModContent.paintGun.get());
-    }
-
-    /**
-     * The item in the other hand of whoever holds {@code stack}, so a tool can show the color of a
-     * palette held next to it. Empty if nobody (we know of) is holding it.
-     */
-    static ItemStack otherHand(@Nullable LivingEntity holder, ItemStack stack) {
-        if (holder == null) return ItemStack.EMPTY;
-        if (holder.getMainHandItem() == stack) return holder.getItemInHand(InteractionHand.OFF_HAND);
-        if (holder.getOffhandItem() == stack) return holder.getItemInHand(InteractionHand.MAIN_HAND);
-        return ItemStack.EMPTY;
+        event.register(ClientHooks.toolColor(), ClientHooks.tintedToolItems().toArray(Item[]::new));
     }
 
     private static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
         // The paint blob is drawn only as particles.
         event.registerEntityRenderer(ModContent.paintGlob.get(), NoopRenderer::new);
-    }
-
-    private static void onTooltip(ItemTooltipEvent event) {
-        PaintTooltips.appendBrush(event.getItemStack(), event.getToolTip());
     }
 }

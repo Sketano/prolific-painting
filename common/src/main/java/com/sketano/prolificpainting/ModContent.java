@@ -10,8 +10,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 
 /**
- * Everything the mod registers, filled in by the loader module during registration.
- * Shared code reads these; it never registers anything itself (each loader does that its own way).
+ * Everything the mod registers. Filled in by registry/ModRegistration, which each loader runs with
+ * its own Registrar. The suppliers return the registered objects once the loader has registered them.
  */
 public final class ModContent {
     public static Supplier<? extends Block> paintCauldron;
@@ -26,6 +26,8 @@ public final class ModContent {
     public static Supplier<? extends Item> palette;
     public static Supplier<? extends Item> paintGun;
     public static Supplier<? extends Item> scrubbingSponge;
+    /** Hidden item used only as the creative tab and advancement tab icon. */
+    public static Supplier<? extends Item> modIcon;
     public static Supplier<EntityType<PaintGlobEntity>> paintGlob;
     /** Paint loaded on a tool (brush, roller, spray can). */
     public static Supplier<DataComponentType<PaintLoad>> paint;
@@ -42,6 +44,7 @@ public final class ModContent {
     public static final String PALETTE_ID = "palette";
     public static final String PAINT_GUN_ID = "paint_gun";
     public static final String SCRUBBING_SPONGE_ID = "scrubbing_sponge";
+    public static final String ICON_ID = "icon";
     public static final String PAINT_GLOB_ID = "paint_glob";
     public static final String PAINT_COMPONENT_ID = "paint";
     public static final String PALETTE_COMPONENT_ID = "palette";

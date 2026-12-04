@@ -1,4 +1,4 @@
-package com.sketano.prolificpainting.neoforge.mixin;
+package com.sketano.prolificpainting.mixin;
 
 import com.sketano.prolificpainting.painting.PaintManager;
 import com.sketano.prolificpainting.platform.Services;

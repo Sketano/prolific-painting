@@ -17,7 +17,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class NeoForgePlatformHelper implements PlatformHelper {
     @Override
     public ChunkPaintData getPaintData(net.minecraft.world.level.chunk.ChunkAccess chunk) {
-        return chunk.getData(ProlificPaintingNeoForge.CHUNK_PAINT);
+        return chunk.getData(NeoForgeAttachments.CHUNK_PAINT);
     }
 
     /** True while we fire our own claim-check event, so our place listener ignores it. Server thread only. */
@@ -38,17 +38,17 @@ public final class NeoForgePlatformHelper implements PlatformHelper {
 
     @Override
     public boolean hasPaintData(LevelChunk chunk) {
-        return chunk.hasData(ProlificPaintingNeoForge.CHUNK_PAINT);
+        return chunk.hasData(NeoForgeAttachments.CHUNK_PAINT);
     }
 
     @Override
     public EntitySplotches getSplotches(Entity entity) {
-        return entity.getData(ProlificPaintingNeoForge.SPLOTCHES);
+        return entity.getData(NeoForgeAttachments.SPLOTCHES);
     }
 
     @Override
     public boolean hasSplotches(Entity entity) {
-        return entity.hasData(ProlificPaintingNeoForge.SPLOTCHES) && !entity.getData(ProlificPaintingNeoForge.SPLOTCHES).isEmpty();
+        return entity.hasData(NeoForgeAttachments.SPLOTCHES) && !entity.getData(NeoForgeAttachments.SPLOTCHES).isEmpty();
     }
 
     @Override
@@ -87,11 +87,11 @@ public final class NeoForgePlatformHelper implements PlatformHelper {
 
     @Override
     public com.sketano.prolificpainting.painting.PaintCarry.CarriedPaint getCarriedPaint(net.minecraft.world.entity.Entity entity) {
-        return entity.getExistingData(ProlificPaintingNeoForge.CARRIED_PAINT).orElse(null);
+        return entity.getExistingData(NeoForgeAttachments.CARRIED_PAINT).orElse(null);
     }
 
     @Override
     public void setCarriedPaint(net.minecraft.world.entity.Entity entity, com.sketano.prolificpainting.painting.PaintCarry.CarriedPaint paint) {
-        entity.setData(ProlificPaintingNeoForge.CARRIED_PAINT, paint);
+        entity.setData(NeoForgeAttachments.CARRIED_PAINT, paint);
     }
 }

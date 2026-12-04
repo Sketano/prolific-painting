@@ -3,7 +3,7 @@ package com.sketano.prolificpainting.neoforge.compat.sable.mixin;
 import com.sketano.prolificpainting.ProlificPainting;
 import com.sketano.prolificpainting.PaintSettings;
 import com.sketano.prolificpainting.painting.ChunkPaintData;
-import com.sketano.prolificpainting.neoforge.ProlificPaintingNeoForge;
+import com.sketano.prolificpainting.neoforge.NeoForgeAttachments;
 import dev.ryanhcode.sable.sublevel.plot.PlotChunkHolder;
 import dev.ryanhcode.sable.sublevel.plot.ServerLevelPlot;
 import net.minecraft.core.RegistryAccess;
@@ -37,8 +37,8 @@ public abstract class ServerLevelPlotMixin {
         CompoundTag chunks = cir.getReturnValue().getCompound("chunks");
         for (PlotChunkHolder holder : self.getLoadedChunks()) {
             LevelChunk chunk = holder.getChunk();
-            if (!chunk.hasData(ProlificPaintingNeoForge.CHUNK_PAINT)) continue;
-            ChunkPaintData data = chunk.getData(ProlificPaintingNeoForge.CHUNK_PAINT);
+            if (!chunk.hasData(NeoForgeAttachments.CHUNK_PAINT)) continue;
+            ChunkPaintData data = chunk.getData(NeoForgeAttachments.CHUNK_PAINT);
             if (data.isEmpty()) continue;
             CompoundTag chunkTag = chunks.getCompound(prolificpainting$key(self, holder.getPos()));
             if (chunkTag.isEmpty()) continue; // Sable didn't save this chunk
@@ -60,7 +60,7 @@ public abstract class ServerLevelPlotMixin {
             RegistryAccess registries = chunk.getLevel().registryAccess();
             ChunkPaintData.CODEC.parse(registries.createSerializationContext(NbtOps.INSTANCE), chunkTag.get(PAINT_KEY))
                     .resultOrPartial(error -> ProlificPainting.LOGGER.warn("Couldn't load paint in a sub-level chunk: {}", error))
-                    .ifPresent(data -> chunk.setData(ProlificPaintingNeoForge.CHUNK_PAINT, data));
+                    .ifPresent(data -> chunk.setData(NeoForgeAttachments.CHUNK_PAINT, data));
         }
     }
 

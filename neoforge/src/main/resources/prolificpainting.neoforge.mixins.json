@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.sketano.prolificpainting.neoforge.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "FallingBlockRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

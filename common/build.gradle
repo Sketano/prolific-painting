@@ -11,8 +11,12 @@ neoForge {
 }
 
 dependencies {
-    // Mixin annotations are needed later for the few Mixins we can't avoid.
+    // Mixin annotations, for the Mixins shared by both loaders (common/.../mixin).
     compileOnly 'org.spongepowered:mixin:0.8.5'
+    // MixinExtras annotations (@ModifyExpressionValue, @WrapOperation). Both loaders ship MixinExtras at runtime.
+    compileOnly 'io.github.llamalad7:mixinextras-common:0.4.1'
+    // ASM's ClassNode appears in the Mixin plugin interface (compat/OptionalModMixinPlugin). Both loaders ship ASM.
+    compileOnly 'org.ow2.asm:asm-tree:9.7'
     // Distant Horizons API, compile only (optional integration; see libs/README.txt).
     compileOnly files(rootProject.file('libs/distanthorizons-api-3.3.3.jar'))
     // Jade API, compile only (optional integration; see libs/README.txt).

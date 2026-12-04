@@ -25,7 +25,7 @@ public final class PaintedBrushOverrides extends ItemOverrides {
     @Nullable
     @Override
     public BakedModel resolve(BakedModel model, ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity entity, int seed) {
-        if (PaintTools.shownPaint(stack, ProlificPaintingNeoForgeClient.otherHand(entity, stack)) != null) return paintedModel;
+        if (PaintTools.shownPaint(stack, com.sketano.prolificpainting.client.ClientHooks.otherHand(entity, stack)) != null) return paintedModel;
         return original.resolve(model, stack, level, entity, seed);
     }
 

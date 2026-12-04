@@ -42,6 +42,10 @@ side = "BOTH"
 [[mixins]]
 config = "prolificpainting.mixins.json"
 
+# NeoForge-only Mixins (they use NeoForge's model data).
+[[mixins]]
+config = "prolificpainting.neoforge.mixins.json"
+
 [[mixins]]
 config = "prolificpainting.create.mixins.json"
 
