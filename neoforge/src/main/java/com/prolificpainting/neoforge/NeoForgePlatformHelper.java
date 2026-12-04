@@ -80,6 +80,12 @@ public final class NeoForgePlatformHelper implements PlatformHelper {
     }
 
     @Override
+    public net.minecraft.resources.ResourceLocation skullTexture(net.minecraft.world.level.block.SkullBlock.Type type) {
+        // Client only: the renderer class is only loaded when this runs. NeoForge makes the map public.
+        return net.minecraft.client.renderer.blockentity.SkullBlockRenderer.SKIN_BY_TYPE.get(type);
+    }
+
+    @Override
     public com.prolificpainting.painting.PaintCarry.CarriedPaint getCarriedPaint(net.minecraft.world.entity.Entity entity) {
         return entity.getExistingData(ProlificPaintingNeoForge.CARRIED_PAINT).orElse(null);
     }

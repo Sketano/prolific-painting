@@ -12,7 +12,10 @@
     "VirtualRenderWorldMixin",
     "WrappedBlockAndTintGetterMixin",
     "ScrollInstanceMixin",
-    "ScrollTransformedInstanceMixin"
+    "ScrollTransformedInstanceMixin",
+    "ContraptionEntityRendererMixin",
+    "ShadedBlockSbbBuilderMixin",
+    "SuperByteBufferMixin"
   ],
   "injectors": {
     "defaultRequire": 0

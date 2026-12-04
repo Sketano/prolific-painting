@@ -27,6 +27,8 @@ public abstract class LevelChunkMixin {
             if (Services.PLATFORM.hasPaintData(self)) PaintManager.onBlockChanged(level, pos, state);
             // Falling blocks landing and saplings growing (only while one carrying paint exists).
             if (com.prolificpainting.painting.PaintCarry.watching()) com.prolificpainting.painting.PaintCarry.onBlockChanged(level, pos, state);
+            // A painted piston's base or head landing (only for a few ticks after one moved).
+            if (com.prolificpainting.painting.PistonPaint.watching()) com.prolificpainting.painting.PistonPaint.onBlockChanged(level, pos, state);
         }
     }
 }

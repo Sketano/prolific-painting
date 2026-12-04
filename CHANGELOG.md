@@ -1,0 +1,26 @@
+# Changelog
+
+All notable changes to Prolific Painting, newest first. Written for players and pack makers.
+
+## Unreleased
+
+- The mod's code is now MIT licensed. Art, models and sounds stay All Rights Reserved. The mod list shows both, and both license files ship in the jar.
+- Painted pistons keep their paint when they retract, and the piston head now wears the piston's paint. Painting or scrubbing an extended piston covers both base and head. (#2)
+- Blocks pushed by a piston, or pulled by a sticky piston, keep their paint. Blocks a piston breaks still lose it.
+- Glow paint now glows on moving Create contraptions, with Flywheel on or off.
+- Paint now shows on placed mob and player heads, including the dragon and piglin heads. (#3)
+- With Create and Sable, painted machine parts (cogwheels, shafts...) on a Sable sub-level now show their paint while Flywheel is on.
+
+## 0.1.3-beta
+
+- New tool: the Scrubbing Sponge. Hold right-click on painted blocks or mobs to scrub the paint off. It never dries out, needs no water, and never gets placed by accident. Crafted from one sponge; the recipe unlocks when you pick up a sponge.
+- New advancement tab with two advancements: First Coat and Glow Up.
+
+## 0.1.1-beta and 0.1.2-beta
+
+- Painted blocks with connected textures (such as Create's fluid tanks and casings) no longer turn invisible.
+- One-block Sable sub-levels now show their paint.
+
+## 0.1.0-beta
+
+- First public beta.

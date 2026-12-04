@@ -188,28 +188,73 @@ public final class ToolGameTests {
         helper.succeed();
     }
 
-    /** A vanilla piston pushes a painted block: the paint must not end up on the piston head or another block. */
-    @GameTest(template = ROOM, timeoutTicks = 40)
-    public static void pistonDoesNotSpreadPaint(GameTestHelper helper) {
+    /**
+     * Blocks a piston pushes keep their paint where they land (Sketano, Dec 4); the unpainted piston's
+     * head stays plain, and a sticky piston pulling a block back carries its paint too.
+     */
+    @GameTest(template = ROOM, timeoutTicks = 80)
+    public static void pistonCarriesPushedPaint(GameTestHelper helper) {
         var level = helper.getLevel();
         BlockPos piston = new BlockPos(4, 1, 4);
-        BlockPos above = piston.above();
-        BlockPos top = above.above();
-        helper.setBlock(piston, Blocks.PISTON.defaultBlockState().setValue(net.minecraft.world.level.block.piston.PistonBaseBlock.FACING, net.minecraft.core.Direction.UP));
-        helper.setBlock(above, Blocks.STONE);
-        helper.setBlock(top, Blocks.STONE);
-        com.prolificpainting.painting.PaintManager.paint(level, helper.absolutePos(above), 0xB02E26, false);
-        com.prolificpainting.painting.PaintManager.paint(level, helper.absolutePos(top), 0x3C44AA, true);
-        helper.setBlock(piston.east(), Blocks.REDSTONE_BLOCK);
-        helper.succeedWhen(() -> {
-            helper.assertBlockPresent(Blocks.PISTON_HEAD, above);
-            helper.assertBlockPresent(Blocks.STONE, top);
-            helper.assertBlockPresent(Blocks.STONE, top.above());
-            for (BlockPos p : new BlockPos[]{above, top, top.above()}) {
-                helper.assertTrue(com.prolificpainting.painting.PaintManager.get(level, helper.absolutePos(p)) == null,
-                        "Piston moved paint onto another block at " + p);
-            }
-        });
+        BlockPos head = piston.above();
+        BlockPos first = head.above();
+        BlockPos power = piston.east();
+        int red = 0xB02E26, blue = 0x3C44AA;
+        helper.setBlock(piston, Blocks.STICKY_PISTON.defaultBlockState().setValue(net.minecraft.world.level.block.piston.PistonBaseBlock.FACING, Direction.UP));
+        helper.setBlock(head, Blocks.STONE);
+        helper.setBlock(first, Blocks.OAK_PLANKS);
+        PaintManager.paint(level, helper.absolutePos(head), red, false);
+        PaintManager.paint(level, helper.absolutePos(first), blue, true);
+        helper.setBlock(power, Blocks.REDSTONE_BLOCK);
+        helper.startSequence()
+                .thenWaitUntil(() -> {
+                    helper.assertBlockPresent(Blocks.PISTON_HEAD, head);
+                    helper.assertBlockPresent(Blocks.STONE, first);
+                    helper.assertBlockPresent(Blocks.OAK_PLANKS, first.above());
+                    helper.assertTrue(PaintManager.get(level, helper.absolutePos(head)) == null, "Plain piston's head shouldn't get paint");
+                    assertPaint(helper, first, red, false, "pushed stone");
+                    assertPaint(helper, first.above(), blue, true, "pushed planks");
+                })
+                .thenExecute(() -> helper.setBlock(power, Blocks.AIR))
+                .thenWaitUntil(() -> {
+                    helper.assertBlockPresent(Blocks.STONE, head); // pulled back by the sticky piston
+                    assertPaint(helper, head, red, false, "pulled stone");
+                    helper.assertTrue(PaintManager.get(level, helper.absolutePos(first)) == null, "Paint left behind where the stone was");
+                })
+                .thenSucceed();
+    }
+
+    private static void assertPaint(GameTestHelper helper, BlockPos relative, int color, boolean glow, String what) {
+        PaintEntry paint = PaintManager.get(helper.getLevel(), helper.absolutePos(relative));
+        helper.assertTrue(paint != null && paint.color() == color && paint.glow() == glow, "Paint missing or wrong on " + what);
+    }
+
+    /** GitHub #2: a painted piston's head wears its paint, and the base keeps it after retracting. */
+    @GameTest(template = ROOM, timeoutTicks = 60)
+    public static void paintedPistonKeepsPaint(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos piston = new BlockPos(4, 1, 4);
+        BlockPos head = piston.above();
+        BlockPos power = piston.east();
+        int red = 0xB02E26;
+        helper.setBlock(piston, Blocks.STICKY_PISTON.defaultBlockState().setValue(net.minecraft.world.level.block.piston.PistonBaseBlock.FACING, Direction.UP));
+        PaintManager.paint(level, helper.absolutePos(piston), red, true);
+        helper.setBlock(power, Blocks.REDSTONE_BLOCK);
+        helper.startSequence()
+                .thenWaitUntil(() -> {
+                    helper.assertBlockPresent(Blocks.PISTON_HEAD, head);
+                    PaintEntry onHead = PaintManager.get(level, helper.absolutePos(head));
+                    helper.assertTrue(onHead != null && onHead.color() == red && onHead.glow(), "Piston head should wear the piston's paint");
+                })
+                .thenExecute(() -> helper.setBlock(power, Blocks.AIR))
+                .thenWaitUntil(() -> {
+                    helper.assertBlockPresent(Blocks.AIR, head);
+                    helper.assertBlockPresent(Blocks.STICKY_PISTON, piston); // not the moving stand-in any more
+                    helper.assertBlockProperty(piston, net.minecraft.world.level.block.piston.PistonBaseBlock.EXTENDED, false);
+                    PaintEntry onBase = PaintManager.get(level, helper.absolutePos(piston));
+                    helper.assertTrue(onBase != null && onBase.color() == red && onBase.glow(), "Piston should keep its paint after retracting");
+                })
+                .thenSucceed();
     }
 
     /** Stands in for a claim mod: cancels block-place events on one block. */

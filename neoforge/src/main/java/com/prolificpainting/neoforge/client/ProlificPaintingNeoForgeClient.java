@@ -105,6 +105,7 @@ public final class ProlificPaintingNeoForgeClient {
             com.prolificpainting.sponge.client.ScrubBob.tick();
             ClientSplotches.tick(PaintSettings.rainWashMultiplier, PaintSettings.waterWashMultiplier);
             SplotchTextures.tick();
+            com.prolificpainting.client.blockentity.SkullPainting.tick();
             com.prolificpainting.spray.client.SprayLoopSound.clientTick();
         });
         if (net.neoforged.fml.ModList.get().isLoaded("distanthorizons")) DistantHorizonsClient.init();
@@ -131,9 +132,12 @@ public final class ProlificPaintingNeoForgeClient {
                 com.prolificpainting.client.HeldToolClient.clickPassed();
             }
         });
-        // Skins or paint brightness changed: splotch textures are rebuilt on next use.
+        // Skins or paint brightness changed: splotch and painted-head textures are rebuilt on next use.
         modBus.addListener((RegisterClientReloadListenersEvent event) ->
-                event.registerReloadListener((ResourceManagerReloadListener) manager -> SplotchTextures.clear()));
+                event.registerReloadListener((ResourceManagerReloadListener) manager -> {
+                    SplotchTextures.clear();
+                    com.prolificpainting.client.blockentity.SkullPainting.clear();
+                }));
         HeldToolClient.sendToServer = PacketDistributor::sendToServer;
         modBus.addListener(ProlificPaintingNeoForgeClient::addSplotchLayers);
 
@@ -175,6 +179,7 @@ public final class ProlificPaintingNeoForgeClient {
         com.prolificpainting.client.ClientFallingPaint.clear();
         ClientSplotches.clear();
         SplotchTextures.clear();
+        com.prolificpainting.client.blockentity.SkullPainting.clear();
     }
 
     /** Paint splotches on every living mob and on players (both skin models). */

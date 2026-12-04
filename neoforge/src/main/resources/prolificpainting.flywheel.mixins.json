@@ -5,7 +5,8 @@
   "plugin": "com.prolificpainting.neoforge.compat.OptionalModMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "BlockEntityStorageMixin"
+    "BlockEntityStorageMixin",
+    "MeshEmitterMixin"
   ],
   "injectors": {
     "defaultRequire": 0

@@ -46,4 +46,11 @@ public interface PlatformHelper {
 
     /** True for players simulated by machines (e.g. Create's deployer), which act one click at a time. */
     boolean isFakePlayer(net.minecraft.world.entity.player.Player player);
+
+    /**
+     * Client only. The texture vanilla's head renderer uses for a head type (also modded types the
+     * loader lets mods register), or null if unknown. Vanilla keeps this table private; loaders open it.
+     */
+    @org.jetbrains.annotations.Nullable
+    net.minecraft.resources.ResourceLocation skullTexture(net.minecraft.world.level.block.SkullBlock.Type type);
 }

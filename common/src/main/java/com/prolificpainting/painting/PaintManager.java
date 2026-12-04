@@ -92,6 +92,7 @@ public final class PaintManager {
         if (entry == null || entry.block() == newState.getBlock()) return;
         if (!PaintFamilies.keepsPaint(entry.block(), newState)) {
             PaintCarry.onPaintRemoved(level, pos, newState, entry); // a falling block may pick it up
+            PistonPaint.onPaintRemoved(level, pos, entry);          // or a piston may be moving it
             clearOne(level, pos); // only this spot: the other half reports its own change
             return;
         }

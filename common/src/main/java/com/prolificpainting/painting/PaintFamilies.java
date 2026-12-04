@@ -13,12 +13,13 @@ import net.minecraft.world.level.block.state.BlockState;
  * Many interactions swap a block for a different one in place: filling a cauldron, putting a
  * flower in a pot, copper oxidizing, concrete powder hardening, grass spreading onto dirt. The
  * object is still there, so the paint stays. Paint is lost only when the object is really gone:
- * - the block becomes air (broken, exploded, burned, moved by a piston), or
+ * - the block becomes air (broken, exploded, burned, moved away), or
  * - liquid flows in and takes its place, or
  * - the painted block was "replaceable" (short grass, snow layers...) and something else was put there, or
  * - the new block is only a stand-in for a block on the move (vanilla's moving piston block, in the
  *   tag {@code prolificpainting:never_keeps_paint}). Without this, paint would ride the stand-in and
- *   land on whatever arrives at that spot next (e.g. the piston head).
+ *   land on whatever arrives at that spot next (e.g. the piston head). Paint that should travel
+ *   with a moved block is carried separately ({@link PistonPaint}, Create contraptions).
  *
  * Used by the server (to keep or clear paint) and by the client renderer (so a painted block
  * doesn't flash unpainted in the moment between the block change and the paint update).

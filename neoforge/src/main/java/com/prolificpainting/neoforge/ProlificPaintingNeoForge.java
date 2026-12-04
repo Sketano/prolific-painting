@@ -182,8 +182,21 @@ public final class ProlificPaintingNeoForge {
             SplotchManager.tick();
             com.prolificpainting.painted.PaintedBlocks.tick();
             com.prolificpainting.painting.PaintCarry.tick();
+            com.prolificpainting.painting.PistonPaint.tick();
         });
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent event) -> com.prolificpainting.painting.PaintCarry.clear());
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent event) -> {
+            com.prolificpainting.painting.PaintCarry.clear();
+            com.prolificpainting.painting.PistonPaint.clear();
+        });
+        // Lowest priority: runs only if no other mod cancelled the piston move.
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, (net.neoforged.neoforge.event.level.PistonEvent.Pre event) -> {
+            if (event.getLevel() instanceof net.minecraft.server.level.ServerLevel level) {
+                com.prolificpainting.painting.PistonPaint.onPistonMove(level, event.getPos(), event.getDirection(), event.getPistonMoveType().isExtend);
+            }
+        });
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.PistonEvent.Post event) -> {
+            if (event.getLevel() instanceof net.minecraft.server.level.ServerLevel level) com.prolificpainting.painting.PistonPaint.onPistonMoved(level);
+        });
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.BlockGrowFeatureEvent event) -> {
             if (!event.isCanceled()) com.prolificpainting.painting.PaintCarry.onGrowFeature(event.getLevel(), event.getPos());
         });

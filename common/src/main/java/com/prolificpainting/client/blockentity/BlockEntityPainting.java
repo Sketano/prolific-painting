@@ -22,7 +22,8 @@ import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 /**
- * Paints block entities (chests, signs, beds, shulker boxes, decorated pots, the bell body).
+ * Paints block entities (chests, signs, beds, shulker boxes, decorated pots, the bell body; mob and
+ * player heads through {@link SkullPainting}).
  *
  * These are drawn by their own renderers, not by block models, so the model-swapping trick doesn't
  * reach them. Instead, while a painted block entity is drawn, its buffers are wrapped: every vertex
@@ -98,6 +99,8 @@ public final class BlockEntityPainting {
         PaintEntry paint = blockEntity.getLevel() == null ? null
                 : com.prolificpainting.client.PaintLookup.get(blockEntity.getLevel(), blockEntity.getBlockPos());
         if (paint == null || !PaintFamilies.keepsPaint(paint.block(), blockEntity.getBlockState())) return buffers;
+        // Heads draw from a mob skin, not an atlas sprite: see SkullPainting.
+        if (blockEntity instanceof net.minecraft.world.level.block.entity.SkullBlockEntity head) return SkullPainting.wrap(head, paint, buffers);
         return type -> {
             com.mojang.blaze3d.vertex.VertexConsumer original = buffers.getBuffer(type);
             SpriteIndex pairs = PAIRS.get(type);
