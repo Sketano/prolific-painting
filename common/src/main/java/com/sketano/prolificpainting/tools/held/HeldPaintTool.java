@@ -30,4 +30,13 @@ public interface HeldPaintTool {
     default boolean waitsOutCooldown() {
         return false;
     }
+
+    /**
+     * True (default) for tools that are dipped into or washed in cauldrons and paint buckets: clicking
+     * one of those stays a normal click, so it dips instead of painting. False for tools that never
+     * dip (the Scrubbing Sponge), which keep working on them, so a painted cauldron can be scrubbed.
+     */
+    default boolean dipsInContainers() {
+        return true;
+    }
 }

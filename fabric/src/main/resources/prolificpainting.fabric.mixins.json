@@ -11,6 +11,7 @@
     "BlockMixin",
     "FungusBlockMixin",
     "ItemStackMixin",
+    "LivingEntityMixin",
     "MushroomBlockMixin",
     "PistonBaseBlockMixin",
     "PlayerChunkSenderMixin",

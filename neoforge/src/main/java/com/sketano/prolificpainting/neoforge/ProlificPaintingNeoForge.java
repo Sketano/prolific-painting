@@ -81,6 +81,9 @@ public final class ProlificPaintingNeoForge {
         NeoForge.EVENT_BUS.addListener(ProlificPaintingNeoForge::onEntityInteract);
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> PaintCommand.register(event.getDispatcher()));
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> ServerHooks.onServerTick(event.getServer()));
+        // Mobs see painted invisible mobs and players (multiplied in, so other mods' changes still apply).
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.LivingEvent.LivingVisibilityEvent event) ->
+                event.modifyVisibility(com.sketano.prolificpainting.splotch.InvisibilityReveal.multiplier(event.getEntity())));
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> ServerHooks.onServerStopped());
         // Lowest priority: runs only if no other mod cancelled the piston move.
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (PistonEvent.Pre event) -> {

@@ -63,19 +63,19 @@ public final class HeldToolClient {
     }
 
     /**
-     * The hand whose held paint tool would act right now, or null. Null while looking at a paint
-     * cauldron, water cauldron or placed paint bucket: that click dips or washes the tool instead.
+     * The hand whose held paint tool would act right now, or null. A tool that dips doesn't act
+     * while looking at a paint cauldron, water cauldron or placed paint bucket: that click dips or
+     * washes it instead. The Scrubbing Sponge never dips, so it still scrubs them (a painted
+     * cauldron couldn't be scrubbed: Sketano, Dec 4).
      */
     @org.jetbrains.annotations.Nullable
     public static InteractionHand holdingHand(LocalPlayer player) {
         if (player.isSpectator()) return null;
-        if (Minecraft.getInstance().hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
-                && PaintInteractions.isDipContainer(player.level().getBlockState(hit.getBlockPos()))) {
-            return null;
-        }
+        boolean atDipContainer = Minecraft.getInstance().hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
+                && PaintInteractions.isDipContainer(player.level().getBlockState(hit.getBlockPos()));
         for (InteractionHand h : InteractionHand.values()) {
             ItemStack stack = player.getItemInHand(h);
-            if (stack.getItem() instanceof HeldPaintTool tool && tool.canHold(player, h, stack)
+            if (stack.getItem() instanceof HeldPaintTool tool && !(atDipContainer && tool.dipsInContainers()) && tool.canHold(player, h, stack)
                     && (tool.waitsOutCooldown() || !player.getCooldowns().isOnCooldown(stack.getItem()))) return h; // not right after a dip
         }
         return null;

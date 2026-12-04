@@ -71,6 +71,11 @@ public class ScrubbingSpongeItem extends Item implements HeldPaintTool {
         return true; // keeps going until the button is released; nothing runs out
     }
 
+    @Override
+    public boolean dipsInContainers() {
+        return false; // never dipped or washed, so it scrubs painted cauldrons and buckets like any block
+    }
+
     // Vanilla clicks are swallowed, so they don't fall through to an item in the other hand
     // (the scrubbing itself is driven by HeldTools).
 

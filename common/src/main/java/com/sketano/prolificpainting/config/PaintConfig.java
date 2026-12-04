@@ -32,7 +32,7 @@ public final class PaintConfig {
     public static final ModConfigSpec CLIENT_SPEC;
     /** Per-world rules the client needs too; NeoForge saves these with the world and sends them to players. */
     public static final ModConfigSpec SERVER_SPEC;
-    private static final ModConfigSpec.BooleanValue PAINT_REVEALS_INVISIBLE;
+    private static final ModConfigSpec.BooleanValue PAINT_REVEALS_INVISIBLE, PAINT_REVEALS_INVISIBLE_TO_MOBS;
     private static final ModConfigSpec.DoubleValue PAINT_BRIGHTNESS;
     private static final ModConfigSpec.BooleanValue ANIMATE_ROLLER, ANIMATE_SPRAY_CAN, ANIMATE_PAINT_GUN, ANIMATE_SCRUBBING_SPONGE, ANIMATE_BRUSH, ANIMATE_PALETTE, ANIMATE_DIPPING, SHOW_PAINT_METER, PAINTED_PARTICLES, SHOW_SPLOTCHES, SPLOTCHES_WHERE_HIT, PAINT_BLOCK_ENTITIES;
     private static final ModConfigSpec.DoubleValue SPRAY_SOUND_VOLUME;
@@ -198,6 +198,9 @@ public final class PaintConfig {
         PAINT_REVEALS_INVISIBLE = server.comment("Paint on invisible mobs and players stays visible (they stay invisible otherwise).",
                         "PvP servers may want this off, so one paint shot doesn't give away an invisibility potion.")
                 .translation(key + "paintRevealsInvisible").define("paintRevealsInvisible", true);
+        PAINT_REVEALS_INVISIBLE_TO_MOBS = server.comment("Mobs see painted invisible mobs and players as if they weren't invisible. The effect stays, and their body still",
+                        "doesn't show; only mob sight changes, until the paint fades or washes off. Sneaking and mob heads still count as usual.")
+                .translation(key + "paintRevealsInvisibleToMobs").define("paintRevealsInvisibleToMobs", true);
         SERVER_SPEC = server.build();
     }
 
@@ -248,6 +251,7 @@ public final class PaintConfig {
             PaintSettings.scrubbingSpongeInterval = SCRUBBING_SPONGE_INTERVAL.get();
         } else if (spec == SERVER_SPEC) {
             PaintSettings.paintRevealsInvisible = PAINT_REVEALS_INVISIBLE.get();
+            PaintSettings.paintRevealsInvisibleToMobs = PAINT_REVEALS_INVISIBLE_TO_MOBS.get();
         } else if (spec == CLIENT_SPEC) {
             boolean texturesChanged = PaintSettings.paintBrightness != PAINT_BRIGHTNESS.get();
             PaintSettings.paintBrightness = PAINT_BRIGHTNESS.get();

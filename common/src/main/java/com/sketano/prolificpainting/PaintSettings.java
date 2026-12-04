@@ -101,6 +101,8 @@ public final class PaintSettings {
     public static volatile boolean paintOnMaps = true;
     /** Paint stays visible on invisible mobs and players (server config, synced to clients). */
     public static volatile boolean paintRevealsInvisible = true;
+    /** Mobs see painted invisible mobs and players as if they weren't invisible (server config). */
+    public static volatile boolean paintRevealsInvisibleToMobs = true;
     /** A painted sapling (fungus, mushroom...) grows into a painted tree. */
     public static volatile boolean paintedSaplingTrees = true;
     /** Paint moves with blocks turned into Sable sub-levels. */
