@@ -34,6 +34,8 @@ sourceSets {
 }
 
 loom {
+    // Opens the few vanilla members Fabric doesn't (see the file for each one and why).
+    accessWidenerPath = file('src/main/resources/prolificpainting.accesswidener')
     mixin {
         // Loom writes this into our Mixin configs inside the built jar (Fabric runs on different names than dev).
         defaultRefmapName = "${mod_id}.refmap.json"

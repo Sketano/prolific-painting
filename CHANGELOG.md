@@ -5,7 +5,8 @@ All notable changes to Prolific Painting, newest first. Written for players and 
 ## Unreleased
 
 - Groundwork for the upcoming Fabric version: shared code reorganised so both versions behave the same. Nothing changes in game.
-- Fabric version in progress: the Fabric build now runs the whole server side (painting, tools, claims, saving), but doesn't draw paint yet. On Fabric, Forge Config API Port is required, and the same config files are used on both loaders. Create and Flywheel support stays NeoForge-only (Create has no Fabric version for 1.21.1).
+- Fabric version in progress: the Fabric build now runs the whole server side (painting, tools, claims, saving) and draws everything: painted blocks and glow paint, the roller and spray can, painted items, paint on mobs and players, the paint meter, arm poses and painted falling blocks. Jade, Distant Horizons and Sable support on Fabric come next. Install Mod Menu to open the config screen on Fabric. On Fabric, Forge Config API Port is required, and the same config files are used on both loaders. Create and Flywheel support stays NeoForge-only (Create has no Fabric version for 1.21.1).
+- A tool held next to a palette or a paint bucket no longer shows its own paint meter, since it paints from the palette or bucket (which shows its own meter).
 - Scrubbing the last paint off a chunk now leaves no empty paint record behind.
 - For addon and modpack developers: the mod's Java code moved from `com.prolificpainting` to `com.sketano.prolificpainting`. Nothing changes in game, and worlds, configs, datapacks and item IDs are untouched.
 - The mod's code is now MIT licensed. Art, models and sounds stay All Rights Reserved. The mod list shows both, and both license files ship in the jar.

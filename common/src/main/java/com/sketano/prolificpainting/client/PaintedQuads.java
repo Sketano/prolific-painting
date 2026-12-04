@@ -17,8 +17,8 @@ import net.minecraft.world.level.block.state.BlockState;
  *
  * Because the painted faces *replace* the originals (nothing is drawn on top), there is no
  * flicker, no edge peeking, and smooth lighting / ambient occlusion work exactly like vanilla.
- * Shared by both loaders: NeoForge calls it from a block-model wrapper, Fabric will call it from
- * its model API.
+ * Shared by both loaders: NeoForge calls it from a block-model wrapper, Fabric from its
+ * rendering API (fabric/client/PaintableFabricModel).
  *
  * Runs on chunk-meshing worker threads. Allocates new quads only for painted blocks.
  */
@@ -41,9 +41,21 @@ public final class PaintedQuads {
     }
 
     public static BakedQuad paint(BakedQuad quad, int rgb, boolean glow) {
-        TextureAtlasSprite from = quad.getSprite();
+        int[] v = quad.getVertices().clone();
+        TextureAtlasSprite to = paintVertices(v, quad.getSprite(), rgb, glow);
+        return quadMaker.make(quad, v, to, -1, glow);
+    }
+
+    /**
+     * Paints one quad's vertex data (vanilla block layout, 4 vertices) in place: texture moved to
+     * the paintable copy, paint multiplied into the vertex colors, full light for glow. Returns the
+     * sprite the quad now draws from. {@code named} is the sprite the quad says it uses. Fabric's
+     * renderer calls this on its own reusable buffer, so painting costs no extra quad copies there.
+     */
+    public static TextureAtlasSprite paintVertices(int[] v, TextureAtlasSprite named, int rgb, boolean glow) {
+        TextureAtlasSprite from = named;
         TextureAtlasSprite to;
-        BlockEntityPainting.SpritePair drawn = spriteOutside(quad, from);
+        BlockEntityPainting.SpritePair drawn = spriteOutside(v, from);
         if (drawn != null) {
             from = drawn.original();
             to = drawn.paintable();
@@ -54,7 +66,6 @@ public final class PaintedQuads {
         boolean remap = to != from && du != 0 && dv != 0;
         int r = (rgb >> 16) & 0xFF, g = (rgb >> 8) & 0xFF, b = rgb & 0xFF;
 
-        int[] v = quad.getVertices().clone();
         for (int i = 0; i < VERTICES; i++) {
             int o = i * STRIDE;
             if (remap) {
@@ -70,7 +81,7 @@ public final class PaintedQuads {
             // Glow: bake full brightness. Vanilla and Sodium both use the brighter of baked and world light.
             if (glow) v[o + LIGHT] = LightTexture.FULL_BRIGHT;
         }
-        return quadMaker.make(quad, v, to, -1, glow);
+        return to;
     }
 
     /**
@@ -83,8 +94,7 @@ public final class PaintedQuads {
      * (the usual case: one bounds check, no lookup).
      */
     @org.jetbrains.annotations.Nullable
-    private static BlockEntityPainting.SpritePair spriteOutside(BakedQuad quad, TextureAtlasSprite named) {
-        int[] v = quad.getVertices();
+    private static BlockEntityPainting.SpritePair spriteOutside(int[] v, TextureAtlasSprite named) {
         float u = (Float.intBitsToFloat(v[UV]) + Float.intBitsToFloat(v[2 * STRIDE + UV])) * 0.5f;
         float w = (Float.intBitsToFloat(v[UV + 1]) + Float.intBitsToFloat(v[2 * STRIDE + UV + 1])) * 0.5f;
         if (u >= named.getU0() && u <= named.getU1() && w >= named.getV0() && w <= named.getV1()) return null;
@@ -126,8 +136,13 @@ public final class PaintedQuads {
      * only the cauldron body is painted.
      */
     private static boolean isCauldronContents(BakedQuad quad) {
-        if (quad.isTinted()) return true; // water and paint surfaces are tinted
-        String texture = quad.getSprite().contents().name().getPath();
+        return isCauldronContents(quad.isTinted(), quad.getSprite());
+    }
+
+    /** The same check from a quad's tint and sprite (Fabric's renderer has no BakedQuad to ask). */
+    public static boolean isCauldronContents(boolean tinted, TextureAtlasSprite sprite) {
+        if (tinted) return true; // water and paint surfaces are tinted
+        String texture = sprite.contents().name().getPath();
         return texture.endsWith("_still") || texture.endsWith("_flow") || texture.equals("block/powder_snow");
     }
 }

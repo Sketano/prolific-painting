@@ -1,6 +1,8 @@
 package com.sketano.prolificpainting.fabric.mixin;
 
 import com.sketano.prolificpainting.interaction.PaintInteractions;
+import com.sketano.prolificpainting.tools.held.HeldPaintTool;
+import com.sketano.prolificpainting.tools.held.HeldTools;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
@@ -20,8 +22,11 @@ abstract class ItemStackMixin {
     @Inject(method = "useOn", at = @At("HEAD"), cancellable = true)
     private void prolificpainting$afterBlock(UseOnContext context, CallbackInfoReturnable<InteractionResult> cir) {
         if (context.getPlayer() == null) return;
+        ItemStack self = (ItemStack) (Object) this;
+        // Client: the click got past the block to a held tool, so hold-to-paint may start.
+        if (context.getLevel().isClientSide() && self.getItem() instanceof HeldPaintTool) HeldTools.clientClickPassed.run();
         InteractionResult result = PaintInteractions.afterBlock(context.getPlayer(), context.getLevel(), context.getClickedPos(),
-                context.getClickedFace(), context.getHand(), (ItemStack) (Object) this);
+                context.getClickedFace(), context.getHand(), self);
         if (result != null) cir.setReturnValue(InteractionResult.sidedSuccess(context.getLevel().isClientSide()));
     }
 }

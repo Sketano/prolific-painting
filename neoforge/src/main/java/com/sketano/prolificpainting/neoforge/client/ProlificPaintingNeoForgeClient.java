@@ -65,6 +65,8 @@ public final class ProlificPaintingNeoForgeClient {
         // In-game config screen (Mods → Prolific Painting → Config).
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         ClientHooks.init();
+        com.sketano.prolificpainting.client.ToolModels.lookup = id -> net.minecraft.client.Minecraft.getInstance().getModelManager()
+                .getModel(ModelResourceLocation.standalone(id));
         // NeoForge quads can also switch off ambient occlusion per face: glow paint looks evenly lit.
         PaintedQuads.quadMaker = (original, vertices, sprite, tintIndex, glow) -> new BakedQuad(vertices, tintIndex, original.getDirection(), sprite,
                 !glow && original.isShade(), !glow && original.hasAmbientOcclusion());
@@ -155,10 +157,8 @@ public final class ProlificPaintingNeoForgeClient {
 
     private static void registerModels(ModelEvent.RegisterAdditional event) {
         event.register(PAINTED_BRUSH);
-        event.register(RollerItemRenderer.HANDLE);
-        event.register(RollerItemRenderer.PAINT);
-        event.register(SprayCanItemRenderer.BODY);
-        event.register(SprayCanItemRenderer.PUSH);
+        for (ResourceLocation id : com.sketano.prolificpainting.roller.client.RollerItemRendering.MODELS) event.register(ModelResourceLocation.standalone(id));
+        for (ResourceLocation id : com.sketano.prolificpainting.spray.client.SprayCanItemRendering.MODELS) event.register(ModelResourceLocation.standalone(id));
     }
 
     private static void wrapModels(ModelEvent.ModifyBakingResult event) {

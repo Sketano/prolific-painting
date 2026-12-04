@@ -28,6 +28,14 @@ public final class HeldTools {
 
     private HeldTools() {}
 
+    /**
+     * Client only: the first click of a press reached a held tool's own use, so the block or mob
+     * under the cursor had no action of its own and painting may start. Set by the Fabric client
+     * (fabric's use hooks are shared code that also runs on servers, so they can't name client
+     * classes); NeoForge's client listens to its own events instead.
+     */
+    public static volatile Runnable clientClickPassed = () -> {};
+
     /** From the client's packet: the use button went down (active) or up. */
     public static void setHolding(ServerPlayer player, boolean active, InteractionHand hand) {
         if (!active) {

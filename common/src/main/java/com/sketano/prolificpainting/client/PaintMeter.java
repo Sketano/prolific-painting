@@ -13,7 +13,8 @@ import net.minecraft.world.item.ItemStack;
 /**
  * Paint meter (Nov 30, Sketano): a bar on paint tools, palettes and buckets in slots, where
  * vanilla's durability bar goes. Its length is how much paint is left (so it doesn't rely on color
- * alone); it's drawn in the paint's color. The vanilla brush keeps its archaeology wear bar: when
+ * alone); it's drawn in the paint's color. A tool held next to a palette or filled bucket shows no
+ * meter, since it paints from that instead. The vanilla brush keeps its archaeology wear bar: when
  * that bar shows, the meter sits just above it. Client option showPaintMeter.
  */
 public final class PaintMeter {
@@ -35,6 +36,7 @@ public final class PaintMeter {
             paint = PaintTools.paletteSelection(stack);
             fraction = paint == null ? 0 : paint.amount() / (float) PaintSettings.paletteStrokesPerSlot;
         } else {
+            if (paintsFromOtherHand(stack)) return false;
             paint = stack.get(ModContent.paint.get());
             fraction = paint == null ? 0 : paint.amount() / (float) PaintTools.capacity(stack);
         }
@@ -45,6 +47,18 @@ public final class PaintMeter {
         graphics.fill(RenderType.guiOverlay(), left, top, left + WIDTH, top + 2, 0xFF000000);
         graphics.fill(RenderType.guiOverlay(), left, top, left + filled, top + 1, 0xFF000000 | visible(paint.color()));
         return false;
+    }
+
+    /**
+     * True if the local player holds this tool next to a palette or filled bucket, which the tool
+     * paints from instead of its own paint (PaintTools.source). Its own meter would show paint that
+     * isn't being used, in the wrong colour, and never move (Sketano, Dec 4); the palette or bucket
+     * shows its own meter instead.
+     */
+    private static boolean paintsFromOtherHand(ItemStack stack) {
+        if (!PaintTools.isTool(stack)) return false;
+        ItemStack other = ClientHooks.otherHand(net.minecraft.client.Minecraft.getInstance().player, stack);
+        return !other.isEmpty() && (PaintTools.paletteSelection(other) != null || PaintTools.bucketPaint(other) != null);
     }
 
     private static int visible(int rgb) {

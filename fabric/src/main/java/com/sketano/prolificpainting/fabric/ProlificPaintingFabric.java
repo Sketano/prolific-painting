@@ -52,6 +52,10 @@ public final class ProlificPaintingFabric implements ModInitializer {
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> orPass(PaintInteractions.onUseBlock(player, level,
                 hit.getBlockPos(), hit.getDirection(), hand, player.getItemInHand(hand))));
         UseItemCallback.EVENT.register((player, level, hand) -> {
+            // Client: a first click at a mob or the air reached the held tool, so hold-to-paint may start.
+            if (level.isClientSide() && player.getItemInHand(hand).getItem() instanceof com.sketano.prolificpainting.tools.held.HeldPaintTool) {
+                com.sketano.prolificpainting.tools.held.HeldTools.clientClickPassed.run();
+            }
             InteractionResult result = PaintInteractions.onUseItem(player, level, hand, player.getItemInHand(hand));
             return result == null ? InteractionResultHolder.pass(player.getItemInHand(hand))
                     : new InteractionResultHolder<>(result, player.getItemInHand(hand));

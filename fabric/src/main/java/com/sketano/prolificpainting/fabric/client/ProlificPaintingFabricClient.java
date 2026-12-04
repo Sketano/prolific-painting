@@ -9,7 +9,29 @@ import com.sketano.prolificpainting.network.EntitySplotchesPayload;
 import com.sketano.prolificpainting.network.FallingPaintPayload;
 import com.sketano.prolificpainting.network.HeldToolStatePayload;
 import com.sketano.prolificpainting.network.PaintChangePayload;
+import com.sketano.prolificpainting.ModContent;
+import com.sketano.prolificpainting.client.ToolModels;
+import com.sketano.prolificpainting.client.texture.PaintableOverlaySource;
+import com.sketano.prolificpainting.client.texture.PaintableTextureSource;
+import com.sketano.prolificpainting.client.texture.RetimedTextureSource;
+import com.sketano.prolificpainting.roller.client.RollerItemRendering;
+import com.sketano.prolificpainting.splotch.client.SplotchLayer;
+import com.sketano.prolificpainting.spray.client.SprayCanItemRendering;
+import com.sketano.prolificpainting.tools.held.HeldTools;
+import fuzs.forgeconfigapiport.fabric.api.neoforge.v4.client.ConfigScreenFactoryRegistry;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
+import net.fabricmc.fabric.api.client.rendering.v1.AtlasSourceTypeRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
+import net.fabricmc.fabric.api.object.builder.v1.client.model.FabricModelPredicateProviderRegistry;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.NoopRenderer;
+import net.minecraft.world.item.Item;
+import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -23,9 +45,10 @@ import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.ResourceManager;
 
 /**
- * Fabric client entry point: packets from the server and the general client events. Never loaded on
- * a dedicated server. Rendering (painted blocks, tools, splotches, the paint meter) and the
- * hold-to-paint input come with the Fabric rendering step; until then Fabric clients see no paint.
+ * Fabric client entry point: packets, client events and rendering registration. What each hook does
+ * is in shared code, as on NeoForge. Never loaded on a dedicated server. Hooks Fabric has no event
+ * for (paint meter, arm poses, use key, pick block, sponge bob, atlas rebuilt, falling blocks) are
+ * the client Mixins in fabric/mixin/client.
  */
 public final class ProlificPaintingFabricClient implements ClientModInitializer {
     @Override
@@ -41,6 +64,10 @@ public final class ProlificPaintingFabricClient implements ClientModInitializer 
         HeldToolClient.sendToServer = payload -> {
             if (ClientPlayNetworking.canSend(payload.type())) ClientPlayNetworking.send(payload);
         };
+
+        // The first click of a press reached a held tool (see HeldToolClient): start painting.
+        HeldTools.clientClickPassed = HeldToolClient::clickPassed;
+        registerRendering();
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> ClientHooks.onClientTick());
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClientHooks.onLoggedOut());
@@ -58,5 +85,37 @@ public final class ProlificPaintingFabricClient implements ClientModInitializer 
                 ClientHooks.onResourcesReloaded();
             }
         });
+    }
+
+    private static void registerRendering() {
+        // Paintable copies of textures, built when the block atlas is stitched (see assets/minecraft/atlases/blocks.json).
+        AtlasSourceTypeRegistry.register(PaintableTextureSource.TYPE_ID, PaintableTextureSource.TYPE);
+        AtlasSourceTypeRegistry.register(PaintableOverlaySource.TYPE_ID, PaintableOverlaySource.TYPE);
+        AtlasSourceTypeRegistry.register(RetimedTextureSource.TYPE_ID, RetimedTextureSource.TYPE);
+
+        // Painted blocks, painted block items, the painted brush tip and the tool part models.
+        FabricModels.register();
+        ToolModels.lookup = id -> Minecraft.getInstance().getModelManager().getModel(id);
+
+        // The roller and spray can are drawn by code so the roller can spin and the nozzle press.
+        BuiltinItemRendererRegistry.INSTANCE.register(ModContent.paintRoller.get(), RollerItemRendering::render);
+        BuiltinItemRendererRegistry.INSTANCE.register(ModContent.sprayCan.get(), SprayCanItemRendering::render);
+
+        ColorProviderRegistry.ITEM.register(ClientHooks.toolColor(), ClientHooks.tintedToolItems().toArray(Item[]::new));
+        ColorProviderRegistry.BLOCK.register(ClientHooks.paintLiquidColor(), ModContent.paintCauldron.get(), ModContent.paintBucketBlock.get());
+        // The paint bucket and paint gun swap to their "filled" model when they hold paint.
+        FabricModelPredicateProviderRegistry.register(ModContent.paintBucket.get(), ProlificPainting.id("filled"), ClientHooks.bucketFilled());
+        FabricModelPredicateProviderRegistry.register(ModContent.paintGun.get(), ProlificPainting.id("filled"), ClientHooks.paintGunFilled());
+        // The bucket block's model asks for cutout through "render_type", which only NeoForge reads.
+        BlockRenderLayerMap.INSTANCE.putBlock(ModContent.paintBucketBlock.get(), RenderType.cutout());
+
+        // The paint blob is drawn only as particles.
+        EntityRendererRegistry.register(ModContent.paintGlob.get(), NoopRenderer::new);
+        // Paint splotches on every living mob and on players.
+        LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) ->
+                helper.register(new SplotchLayer<>(renderer)));
+
+        // In-game config screen, shown by Mod Menu when it's installed.
+        ConfigScreenFactoryRegistry.INSTANCE.register(ProlificPainting.MOD_ID, ConfigurationScreen::new);
     }
 }
