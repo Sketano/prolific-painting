@@ -19,7 +19,9 @@ import com.sketano.prolificpainting.splotch.client.SplotchLayer;
 import com.sketano.prolificpainting.spray.client.SprayCanItemRendering;
 import com.sketano.prolificpainting.tools.held.HeldTools;
 import fuzs.forgeconfigapiport.fabric.api.neoforge.v4.client.ConfigScreenFactoryRegistry;
+import com.sketano.prolificpainting.painted.client.PaintedBlockPick;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.event.client.player.ClientPickBlockApplyCallback;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.rendering.v1.AtlasSourceTypeRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
@@ -47,7 +49,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
 /**
  * Fabric client entry point: packets, client events and rendering registration. What each hook does
  * is in shared code, as on NeoForge. Never loaded on a dedicated server. Hooks Fabric has no event
- * for (paint meter, arm poses, use key, pick block, sponge bob, atlas rebuilt, falling blocks) are
+ * for (paint meter, arm poses, use key, sponge bob, atlas rebuilt, falling blocks) are
  * the client Mixins in fabric/mixin/client.
  */
 public final class ProlificPaintingFabricClient implements ClientModInitializer {
@@ -67,6 +69,9 @@ public final class ProlificPaintingFabricClient implements ClientModInitializer 
 
         // The first click of a press reached a held tool (see HeldToolClient): start painting.
         HeldTools.clientClickPassed = HeldToolClient::clickPassed;
+        // Creative Ctrl + pick on a painted block gives it painted. Fabric API's event hands us the
+        // stack vanilla picked (block entity data included); we only add the paint.
+        ClientPickBlockApplyCallback.EVENT.register((player, hit, stack) -> PaintedBlockPick.paintPicked(stack));
         registerRendering();
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> ClientHooks.onClientTick());

@@ -24,8 +24,9 @@ import net.minecraft.world.phys.HitResult;
 /**
  * Creative Ctrl + middle-click (vanilla's "copy with data") on a painted block gives the painted
  * block item. Same steps as vanilla's pick-block, plus the paint; everything else is left to vanilla.
- * Each loader calls {@link #tryPick} from its own pick-block hook and cancels vanilla's pick when it
- * returns true.
+ * NeoForge calls {@link #tryPick} from its pick-block event and cancels vanilla's pick when it
+ * returns true. Fabric lets vanilla pick as usual and adds the paint to the picked stack through
+ * Fabric API's pick event ({@link #paintPicked}).
  */
 public final class PaintedBlockPick {
     private PaintedBlockPick() {}
@@ -39,15 +40,13 @@ public final class PaintedBlockPick {
     /** Gives the painted block if the player Ctrl-picked one in creative. True if it did (skip vanilla's pick). */
     public static boolean tryPick(CloneStack cloneStack) {
         Minecraft mc = Minecraft.getInstance();
+        PaintEntry paint = pickedPaint(mc);
+        if (paint == null) return false;
         LocalPlayer player = mc.player;
         ClientLevel level = mc.level;
-        if (!PaintSettings.paintedBlockItems || player == null || level == null || mc.gameMode == null
-                || !player.getAbilities().instabuild || !Screen.hasControlDown()
-                || !(mc.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) return false;
+        BlockHitResult hit = (BlockHitResult) mc.hitResult;
         BlockPos pos = hit.getBlockPos();
-        PaintEntry paint = ClientPaintCache.get(pos);
         BlockState state = level.getBlockState(pos);
-        if (paint == null || paint.block() != state.getBlock()) return false;
         ItemStack stack = cloneStack.get(state, hit, level, pos, player);
         if (!(stack.getItem() instanceof BlockItem)) return false;
 
@@ -64,5 +63,30 @@ public final class PaintedBlockPick {
         inventory.setPickedItem(stack);
         mc.gameMode.handleCreativeModeItemAdd(player.getItemInHand(InteractionHand.MAIN_HAND), 36 + inventory.selected);
         return true;
+    }
+
+    /**
+     * The stack vanilla picked (block entity data already copied), with the block's paint added when
+     * the player Ctrl-picked a painted block in creative; otherwise the stack unchanged.
+     */
+    public static ItemStack paintPicked(ItemStack picked) {
+        if (!(picked.getItem() instanceof BlockItem)) return picked;
+        PaintEntry paint = pickedPaint(Minecraft.getInstance());
+        if (paint == null) return picked;
+        ItemStack painted = picked.copy();
+        painted.set(ModContent.paintedBlock.get(), new PaintedBlock(paint.color(), paint.glow()));
+        return painted;
+    }
+
+    /** The paint to give the picked block: only for creative Ctrl + pick on a block with current paint. Else null. */
+    @org.jetbrains.annotations.Nullable
+    private static PaintEntry pickedPaint(Minecraft mc) {
+        LocalPlayer player = mc.player;
+        ClientLevel level = mc.level;
+        if (!PaintSettings.paintedBlockItems || player == null || level == null || mc.gameMode == null
+                || !player.getAbilities().instabuild || !Screen.hasControlDown()
+                || !(mc.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) return null;
+        PaintEntry paint = ClientPaintCache.get(hit.getBlockPos());
+        return paint != null && paint.block() == level.getBlockState(hit.getBlockPos()).getBlock() ? paint : null;
     }
 }

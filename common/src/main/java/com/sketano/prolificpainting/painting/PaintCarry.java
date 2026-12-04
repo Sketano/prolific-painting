@@ -112,8 +112,15 @@ public final class PaintCarry {
         PaintEntry paint = removed == null ? null : removed.get(falling.blockPosition().asLong());
         // Vanilla makes the entity at the block's own spot, right after removing the block.
         if (paint == null || paint.block() != falling.getBlockState().getBlock()) return;
-        Services.PLATFORM.setCarriedPaint(falling, new CarriedPaint(paint.color(), paint.glow()));
+        CarriedPaint carried = new CarriedPaint(paint.color(), paint.glow());
+        Services.PLATFORM.setCarriedPaint(falling, carried);
         FALLING.add(falling);
+        // Fabric adds a new entity to players' view before reporting it, so onStartTracking already
+        // ran without paint and the block fell unpainted until it landed (Sketano, Dec 4). Tell
+        // players watching the chunk now. On NeoForge this arrives just before the entity itself and
+        // is sent again when tracking starts: one tiny packet extra per painted falling block, and the
+        // client keeps paint by entity id, so the order doesn't matter.
+        Services.PLATFORM.sendToPlayersTrackingEntityAndSelf(falling, new FallingPaintPayload(falling.getId(), carried.color(), carried.glow()));
     }
 
     /** An entity left a server level: a falling block that just landed puts its paint back. */
