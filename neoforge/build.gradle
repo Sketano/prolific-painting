@@ -78,6 +78,6 @@ tasks.named('jar') {
     from(rootProject.file('ASSETS-LICENSE')) { rename { "ASSETS-LICENSE_${mod_id}" } }
     // GameTests and their empty test rooms are for development only: the dev runs use the source
     // set directly, so players never get them (they'd show up in /place and /test).
-    exclude 'com/prolificpainting/neoforge/gametest/**'
+    exclude 'com/sketano/prolificpainting/neoforge/gametest/**'
     exclude 'data/prolificpainting/structure/**'
 }

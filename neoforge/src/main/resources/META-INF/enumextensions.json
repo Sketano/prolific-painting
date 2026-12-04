@@ -4,19 +4,19 @@
       "enum": "net/minecraft/client/model/HumanoidModel$ArmPose",
       "name": "PROLIFICPAINTING_ROLLER",
       "constructor": "(ZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
-      "parameters": { "class": "com/prolificpainting/neoforge/client/ToolArmPoses", "field": "ROLLER" }
+      "parameters": { "class": "com/sketano/prolificpainting/neoforge/client/ToolArmPoses", "field": "ROLLER" }
     },
     {
       "enum": "net/minecraft/client/model/HumanoidModel$ArmPose",
       "name": "PROLIFICPAINTING_SPRAY",
       "constructor": "(ZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
-      "parameters": { "class": "com/prolificpainting/neoforge/client/ToolArmPoses", "field": "SPRAY" }
+      "parameters": { "class": "com/sketano/prolificpainting/neoforge/client/ToolArmPoses", "field": "SPRAY" }
     },
     {
       "enum": "net/minecraft/client/model/HumanoidModel$ArmPose",
       "name": "PROLIFICPAINTING_PAINT_GUN",
       "constructor": "(ZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
-      "parameters": { "class": "com/prolificpainting/neoforge/client/ToolArmPoses", "field": "PAINT_GUN" }
+      "parameters": { "class": "com/sketano/prolificpainting/neoforge/client/ToolArmPoses", "field": "PAINT_GUN" }
     }
   ]
 }
