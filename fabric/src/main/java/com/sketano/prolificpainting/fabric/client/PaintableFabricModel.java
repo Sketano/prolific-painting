@@ -117,7 +117,7 @@ public final class PaintableFabricModel extends ForwardingBakedModel {
         return true;
     }
 
-    private static RenderMaterial glowMaterial(RenderMaterial material) {
+    static RenderMaterial glowMaterial(RenderMaterial material) {
         return GLOW_MATERIALS.computeIfAbsent(material, m -> RendererAccess.INSTANCE.getRenderer().materialFinder()
                 .copyFrom(m).emissive(true).disableDiffuse(true).ambientOcclusion(TriState.FALSE).find());
     }

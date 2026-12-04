@@ -10,7 +10,12 @@ import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
+import net.fabricmc.fabric.api.renderer.v1.RendererAccess;
+import net.fabricmc.fabric.api.renderer.v1.material.RenderMaterial;
+import net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter;
 import net.fabricmc.fabric.api.renderer.v1.model.ForwardingBakedModel;
+import net.fabricmc.fabric.api.renderer.v1.render.RenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.block.model.BakedQuad;
@@ -108,8 +113,14 @@ final class PaintedItemModels {
     /**
      * A painted copy of an item model. Faces are converted once per side and kept. A plain vanilla
      * model on purpose (not a forwarding one), so every renderer draws it from these faces.
+     * The paint colour is baked into the faces' vertex colours, which vanilla's item renderer ignores
+     * (it draws item faces white unless tinted; NeoForge changes that, Fabric doesn't). So when a
+     * renderer for Fabric's rendering API is present, the faces are drawn through it, which keeps
+     * them (painted block items looked white in the inventory: Sketano, Dec 4).
      */
     private static final class PaintedCopy implements BakedModel {
+        private static final Direction[] SIDES = Direction.values();
+
         private final BakedModel original;
         private final PaintedBlock paint;
         private final Map<Direction, List<BakedQuad>> sides = new EnumMap<>(Direction.class);
@@ -162,6 +173,36 @@ final class PaintedItemModels {
         @Override
         public ItemOverrides getOverrides() {
             return ItemOverrides.EMPTY; // already resolved
+        }
+
+        @Override
+        public boolean isVanillaAdapter() {
+            return !RendererAccess.INSTANCE.hasRenderer(); // no renderer: vanilla draws it (white, but no crash)
+        }
+
+        @Override
+        public void emitItemQuads(ItemStack stack, Supplier<RandomSource> randomSupplier, RenderContext context) {
+            RenderMaterial material = material();
+            QuadEmitter emitter = context.getEmitter();
+            RandomSource random = randomSupplier.get();
+            for (int i = 0; i <= SIDES.length; i++) {
+                Direction side = i < SIDES.length ? SIDES[i] : null;
+                for (BakedQuad quad : getQuads(null, side, random)) {
+                    emitter.fromVanilla(quad, material, side);
+                    emitter.emit();
+                }
+            }
+        }
+
+        private RenderMaterial material;
+
+        /** Standard faces, or the full-bright glow material for glow paint. Made once per copy. */
+        private RenderMaterial material() {
+            if (material == null) {
+                RenderMaterial standard = RendererAccess.INSTANCE.getRenderer().materialFinder().find();
+                material = paint.glow() ? PaintableFabricModel.glowMaterial(standard) : standard;
+            }
+            return material;
         }
 
         private List<BakedQuad> paint(List<BakedQuad> quads) {
