@@ -49,7 +49,7 @@ public final class PaintCommand {
                                                         .executes(ctx -> run(ctx, dye(StringArgumentType.getString(ctx, "dye")), true)))))))
                 .then(Commands.literal("dbg").then(Commands.argument("p", BlockPosArgument.blockPos()).executes(ctx -> {
                     BlockPos p = BlockPosArgument.getBlockPos(ctx, "p"); ServerLevel l = ctx.getSource().getLevel();
-                    String raw = l.isLoaded(p) ? String.valueOf(com.sketano.prolificpainting.platform.Services.PLATFORM.getPaintData(l.getChunkAt(p)).get(p)) : "unloaded";
+                    String raw = l.isLoaded(p) ? String.valueOf(java.util.Optional.ofNullable(com.sketano.prolificpainting.platform.Services.PLATFORM.findPaintData(l.getChunkAt(p))).map(d -> d.get(p)).orElse(null)) : "unloaded";
                     ctx.getSource().sendSuccess(() -> Component.literal("DBG " + p + " block=" + (l.isLoaded(p) ? l.getBlockState(p) : "?") + " raw=" + raw + " get=" + PaintManager.get(l, p)), false);
                     return 1; })))
                 .then(Commands.literal("gallery")

@@ -1,0 +1,109 @@
+plugins {
+    id 'fabric-loom' version "${fabric_loom_version}"
+}
+
+base.archivesName = "${mod_id}-fabric"
+
+repositories {
+    maven { url = 'https://maven.fabricmc.net/' }
+    // Forge Config API Port (Fuzss's maven, hosted on GitHub)
+    maven {
+        url = 'https://raw.githubusercontent.com/Fuzss/modresources/main/maven/'
+        content { includeGroup 'fuzs.forgeconfigapiport' }
+    }
+    // Common Protection API (Patbox's maven)
+    maven {
+        url = 'https://maven.nucleoid.xyz/'
+        content { includeGroup 'eu.pb4' }
+    }
+}
+
+sourceSets {
+    // The shared code is compiled straight into the Fabric jar, as on NeoForge.
+    main {
+        java.srcDir project(':common').file('src/main/java')
+        resources.srcDir project(':common').file('src/main/resources')
+    }
+    // The GameTests shared by both loaders, as a separate dev-only mod: never in the shipped jar.
+    gametest {
+        java.srcDir project(':common').file('src/gametest/java')
+        resources.srcDir project(':common').file('src/gametest/resources')
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+}
+
+loom {
+    mixin {
+        // Loom writes this into our Mixin configs inside the built jar (Fabric runs on different names than dev).
+        defaultRefmapName = "${mod_id}.refmap.json"
+    }
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+        "${mod_id}-gametest" {
+            sourceSet sourceSets.gametest
+        }
+    }
+    runs {
+        client {
+            client()
+            runDir 'run/client'
+        }
+        server {
+            server()
+            runDir 'run/server'
+        }
+        // Runs every shared GameTest, then exits (non-zero if any test failed): gradlew :fabric:runGametest
+        gametest {
+            server()
+            name 'Game Test'
+            source sourceSets.gametest
+            vmArg '-Dfabric-api.gametest'
+            vmArg "-Dfabric-api.gametest.report-file=${project.layout.buildDirectory.get().asFile}/gametest-report.xml"
+            runDir 'run/gametest'
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    // Mojang's names, the same ones common and NeoForge use, so the shared code compiles unchanged.
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    // Required on Fabric: provides NeoForge's config system (config/PaintConfig), so both loaders share config files.
+    modImplementation "fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${forge_config_api_port_version}"
+    // Claim mods ship this API themselves; we only call it when it's there (fabric/compat/protection).
+    // Its published metadata drags in an old Fabric Loader, which then clashes with ours: not transitive.
+    modCompileOnly("eu.pb4:common-protection-api:${common_protection_api_version}") { transitive = false }
+    // In dev runs too, so the claim GameTest can stand in for a claim mod.
+    modLocalRuntime("eu.pb4:common-protection-api:${common_protection_api_version}") { transitive = false }
+
+    // Compile-only APIs of optional integrations (see libs/README.txt). Never shipped.
+    compileOnly files(rootProject.file('libs/distanthorizons-api-3.3.3.jar'))
+    compileOnly files(rootProject.file('libs/jade-api-15.10.6.jar'))
+}
+
+processResources {
+    def props = [
+        mod_id                     : mod_id,
+        mod_name                   : mod_name,
+        mod_version                : mod_version,
+        mod_authors                : mod_authors,
+        mod_license                : mod_license,
+        mod_description            : mod_description,
+        minecraft_version          : minecraft_version,
+        fabric_loader_version_range: fabric_loader_version_range,
+        fabric_api_version_range   : fabric_api_version_range,
+    ]
+    inputs.properties props
+    filesMatching('fabric.mod.json') { expand props }
+}
+
+// Ship both licenses inside the jar: MIT for the code, All Rights Reserved for the assets.
+tasks.named('jar') {
+    from(rootProject.file('LICENSE')) { rename { "LICENSE_${mod_id}" } }
+    from(rootProject.file('ASSETS-LICENSE')) { rename { "ASSETS-LICENSE_${mod_id}" } }
+}

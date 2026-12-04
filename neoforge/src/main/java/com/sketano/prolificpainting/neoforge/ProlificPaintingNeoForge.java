@@ -2,6 +2,7 @@ package com.sketano.prolificpainting.neoforge;
 
 import com.sketano.prolificpainting.ProlificPainting;
 import com.sketano.prolificpainting.client.ClientPayloadHandler;
+import com.sketano.prolificpainting.config.PaintConfig;
 import com.sketano.prolificpainting.debug.PaintCommand;
 import com.sketano.prolificpainting.hooks.ServerHooks;
 import com.sketano.prolificpainting.interaction.PaintInteractions;
@@ -28,6 +29,7 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
@@ -61,11 +63,11 @@ public final class ProlificPaintingNeoForge {
         registrar.registerAll(modBus);
         NeoForgeAttachments.register(modBus);
 
-        container.registerConfig(ModConfig.Type.COMMON, NeoForgeConfig.COMMON_SPEC);
-        container.registerConfig(ModConfig.Type.CLIENT, NeoForgeConfig.CLIENT_SPEC);
-        container.registerConfig(ModConfig.Type.SERVER, NeoForgeConfig.SERVER_SPEC);
-        modBus.addListener(NeoForgeConfig::onLoad);
-        modBus.addListener(NeoForgeConfig::onReload);
+        container.registerConfig(ModConfig.Type.COMMON, PaintConfig.COMMON_SPEC);
+        container.registerConfig(ModConfig.Type.CLIENT, PaintConfig.CLIENT_SPEC);
+        container.registerConfig(ModConfig.Type.SERVER, PaintConfig.SERVER_SPEC);
+        modBus.addListener((ModConfigEvent.Loading event) -> PaintConfig.apply(event.getConfig().getSpec(), false));
+        modBus.addListener((ModConfigEvent.Reloading event) -> PaintConfig.apply(event.getConfig().getSpec(), true));
         modBus.addListener(ProlificPaintingNeoForge::registerPayloads);
 
         // Optional: only touches Distant Horizons classes when DH is installed.

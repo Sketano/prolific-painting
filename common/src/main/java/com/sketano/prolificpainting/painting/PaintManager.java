@@ -74,9 +74,10 @@ public final class PaintManager {
 
     private static boolean clearOne(ServerLevel level, BlockPos pos) {
         LevelChunk chunk = level.getChunkAt(pos);
-        ChunkPaintData data = Services.PLATFORM.getPaintData(chunk);
-        if (!data.remove(pos)) return false;
+        ChunkPaintData data = Services.PLATFORM.findPaintData(chunk);
+        if (data == null || !data.remove(pos)) return false;
 
+        if (data.isEmpty()) Services.PLATFORM.removePaintData(chunk); // nothing left: the chunk saves no paint record
         chunk.setUnsaved(true);
         chunkChanged.accept(level, chunk.getPos());
         Services.PLATFORM.sendToPlayersTrackingChunk(level, chunk.getPos(),
@@ -87,8 +88,8 @@ public final class PaintManager {
     /** Called when a block changes. Paint on a block that was replaced is removed for good. */
     public static void onBlockChanged(ServerLevel level, BlockPos pos, BlockState newState) {
         if (!level.isLoaded(pos)) return;
-        ChunkPaintData data = Services.PLATFORM.getPaintData(level.getChunkAt(pos));
-        PaintEntry entry = data.get(pos);
+        ChunkPaintData data = Services.PLATFORM.findPaintData(level.getChunkAt(pos));
+        PaintEntry entry = data == null ? null : data.get(pos);
         if (entry == null || entry.block() == newState.getBlock()) return;
         if (!PaintFamilies.keepsPaint(entry.block(), newState)) {
             PaintCarry.onPaintRemoved(level, pos, newState, entry); // a falling block may pick it up
@@ -115,14 +116,15 @@ public final class PaintManager {
     @org.jetbrains.annotations.Nullable
     public static PaintEntry get(ServerLevel level, BlockPos pos) {
         if (!level.isLoaded(pos)) return null;
-        PaintEntry entry = Services.PLATFORM.getPaintData(level.getChunkAt(pos)).get(pos);
+        ChunkPaintData data = Services.PLATFORM.findPaintData(level.getChunkAt(pos));
+        PaintEntry entry = data == null ? null : data.get(pos);
         return entry != null && PaintFamilies.keepsPaint(entry.block(), level.getBlockState(pos)) ? entry : null;
     }
 
     /** Called when a player is sent a chunk. Chunks without paint send nothing. */
     public static void onChunkSent(ServerPlayer player, LevelChunk chunk) {
-        ChunkPaintData data = Services.PLATFORM.getPaintData(chunk);
-        if (!data.isEmpty()) {
+        ChunkPaintData data = Services.PLATFORM.findPaintData(chunk);
+        if (data != null && !data.isEmpty()) {
             Services.PLATFORM.sendToPlayer(player, ChunkPaintPayload.of(chunk.getPos(), data));
         }
     }

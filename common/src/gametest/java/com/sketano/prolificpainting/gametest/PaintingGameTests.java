@@ -1,4 +1,4 @@
-package com.sketano.prolificpainting.neoforge.gametest;
+package com.sketano.prolificpainting.gametest;
 
 import com.sketano.prolificpainting.ModContent;
 import com.sketano.prolificpainting.PaintSettings;
@@ -23,16 +23,12 @@ import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Server-side tests of the painting loop, using a fake player that clicks like a real one
- * (so the NeoForge event wiring is tested too, not just our logic).
- * Run with: gradlew :neoforge:runGameTestServer
+ * (so each loader's event wiring is tested too, not just our logic). Shared by both loaders.
+ * Run with: gradlew :neoforge:runGameTestServer and gradlew :fabric:runGametest
  */
-@GameTestHolder(ProlificPainting.MOD_ID)
-@PrefixGameTestTemplate(false)
 public final class PaintingGameTests {
     private static final String EMPTY = "empty";
     private static final BlockPos A = new BlockPos(1, 1, 1);
@@ -132,7 +128,7 @@ public final class PaintingGameTests {
     @GameTest(template = EMPTY)
     public static void fakePlayerRollerPaintsPerClick(GameTestHelper helper) {
         helper.setBlock(A, Blocks.STONE);
-        ServerPlayer fake = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(helper.getLevel());
+        ServerPlayer fake = TestPlatform.get().fakePlayer(helper.getLevel());
         fake.setGameMode(GameType.SURVIVAL);
         ItemStack roller = new ItemStack(ModContent.paintRoller.get());
         roller.set(ModContent.paint.get(), new PaintLoad(PaintColors.rgb(PaintColors.indexOf(DyeColor.BLUE)), DyeColor.BLUE.getName(), false, 50));
@@ -147,7 +143,7 @@ public final class PaintingGameTests {
     @GameTest(template = EMPTY)
     public static void sneakingRollerPaintsInteractiveBlock(GameTestHelper helper) {
         helper.setBlock(A, Blocks.LEVER.defaultBlockState().setValue(net.minecraft.world.level.block.LeverBlock.FACE, net.minecraft.world.level.block.state.properties.AttachFace.FLOOR));
-        ServerPlayer fake = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(helper.getLevel());
+        ServerPlayer fake = TestPlatform.get().fakePlayer(helper.getLevel());
         fake.setGameMode(GameType.SURVIVAL);
         fake.setShiftKeyDown(true);
         ItemStack roller = new ItemStack(ModContent.paintRoller.get());

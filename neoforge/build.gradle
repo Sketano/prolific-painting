@@ -8,6 +8,9 @@ base.archivesName = "${mod_id}-neoforge"
 sourceSets.main {
     java.srcDir project(':common').file('src/main/java')
     resources.srcDir project(':common').file('src/main/resources')
+    // The GameTests shared by both loaders and their test rooms. Dev only: excluded from the jar below.
+    java.srcDir project(':common').file('src/gametest/java')
+    resources.srcDir project(':common').file('src/gametest/resources')
 }
 
 neoForge {
@@ -79,5 +82,6 @@ tasks.named('jar') {
     // GameTests and their empty test rooms are for development only: the dev runs use the source
     // set directly, so players never get them (they'd show up in /place and /test).
     exclude 'com/sketano/prolificpainting/neoforge/gametest/**'
+    exclude 'com/sketano/prolificpainting/gametest/**'
     exclude 'data/prolificpainting/structure/**'
 }

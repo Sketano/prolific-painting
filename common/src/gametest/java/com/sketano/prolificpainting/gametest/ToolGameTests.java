@@ -1,4 +1,4 @@
-package com.sketano.prolificpainting.neoforge.gametest;
+package com.sketano.prolificpainting.gametest;
 
 import com.sketano.prolificpainting.ModContent;
 import com.sketano.prolificpainting.PaintSettings;
@@ -29,12 +29,8 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /** Tests for the Phase 2 tools: roller, glow paint, palette, spray can. */
-@GameTestHolder(ProlificPainting.MOD_ID)
-@PrefixGameTestTemplate(false)
 public final class ToolGameTests {
     private static final String ROOM = "empty_large"; // 9×9×9
 
@@ -257,19 +253,16 @@ public final class ToolGameTests {
                 .thenSucceed();
     }
 
-    /** Stands in for a claim mod: cancels block-place events on one block. */
+    /** Stands in for a claim mod that protects one block (each loader fakes it its own way, see TestPlatform). */
     @GameTest(template = ROOM)
     public static void rollerRespectsClaims(GameTestHelper helper) {
         wall(helper, 4, 1, 7, 1, 5);
         BlockPos claimed = helper.absolutePos(new BlockPos(5, 2, 4));
-        java.util.function.Consumer<net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent> claim = event -> {
-            if (event.getPos().equals(claimed)) event.setCanceled(true);
-        };
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(claim);
+        Runnable unclaim = TestPlatform.get().protectBlock(helper.getLevel(), claimed);
         try {
             useLookingSouth(helper, player(helper), new BlockPos(4, 1, 1), loaded(ModContent.paintRoller.get(), 100));
         } finally {
-            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(claim);
+            unclaim.run();
         }
         helper.assertFalse(painted(helper, new BlockPos(5, 2, 4)), "A claimed block shouldn't be painted");
         helper.assertTrue(painted(helper, new BlockPos(3, 2, 4)), "Unclaimed neighbours still get painted");
@@ -525,7 +518,9 @@ public final class ToolGameTests {
         var player = lookingAt(helper, pig, true);
         ItemStack brush = dipped(Items.BRUSH);
         player.setItemInHand(InteractionHand.MAIN_HAND, brush);
-        player.interactOn(pig, InteractionHand.MAIN_HAND);
+        // The packet a real sneak-click sends: Fabric hooks mob clicks there, not in Player.interactOn.
+        player.connection.handleInteract(net.minecraft.network.protocol.game.ServerboundInteractPacket
+                .createInteractionPacket(pig, true, InteractionHand.MAIN_HAND));
         helper.assertTrue(Services.PLATFORM.hasSplotches(pig), "Sneak + brush should paint the pig");
         ItemStack sponge = new ItemStack(Items.WET_SPONGE);
         player.setShiftKeyDown(false);

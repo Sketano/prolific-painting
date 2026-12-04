@@ -1,17 +1,19 @@
-package com.sketano.prolificpainting.neoforge;
+package com.sketano.prolificpainting.config;
 
 import com.sketano.prolificpainting.PaintSettings;
 import com.sketano.prolificpainting.ProlificPainting;
-import net.neoforged.fml.config.ModConfig;
-import net.neoforged.fml.event.config.ModConfigEvent;
+import net.neoforged.fml.config.IConfigSpec;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
- * NeoForge config files. Values are copied into {@link PaintSettings} so shared code can read them.
- * Out-of-range values are corrected by NeoForge with a warning in the log, never a crash.
+ * The mod's three config files, shared by both loaders so files and keys are identical:
+ * NeoForge has this config system built in, and on Fabric the required Forge Config API Port mod
+ * provides the same classes. Each loader registers the three specs and calls {@link #apply} when a
+ * file loads or changes. Values are copied into {@link PaintSettings} so shared code can read them.
+ * Out-of-range values are corrected by the config system with a warning in the log, never a crash.
  * Editable in game: Mods → Prolific Painting → Config.
  */
-public final class NeoForgeConfig {
+public final class PaintConfig {
     // config/prolificpainting-common.toml
     public static final ModConfigSpec COMMON_SPEC;
     private static final ModConfigSpec.IntValue STROKES_PER_DIP, DIP_COOLDOWN_TICKS;
@@ -191,18 +193,11 @@ public final class NeoForgeConfig {
         SERVER_SPEC = server.build();
     }
 
-    private NeoForgeConfig() {}
+    private PaintConfig() {}
 
-    static void onLoad(ModConfigEvent.Loading event) {
-        apply(event.getConfig(), false);
-    }
-
-    static void onReload(ModConfigEvent.Reloading event) {
-        apply(event.getConfig(), true);
-    }
-
-    private static void apply(ModConfig config, boolean reloading) {
-        if (config.getSpec() == COMMON_SPEC) {
+    /** A config file was loaded ({@code reloading} false) or changed while the game runs (true). */
+    public static void apply(IConfigSpec spec, boolean reloading) {
+        if (spec == COMMON_SPEC) {
             PaintSettings.strokesPerDip = STROKES_PER_DIP.get();
             PaintSettings.dipCooldownTicks = DIP_COOLDOWN_TICKS.get();
             PaintSettings.vanillaWetSpongeScrubs = VANILLA_WET_SPONGE_SCRUBS.get();
@@ -243,9 +238,9 @@ public final class NeoForgeConfig {
             PaintSettings.glowPaintEnabled = GLOW_PAINT_ENABLED.get();
             PaintSettings.scrubbingSpongeEnabled = SCRUBBING_SPONGE_ENABLED.get();
             PaintSettings.scrubbingSpongeInterval = SCRUBBING_SPONGE_INTERVAL.get();
-        } else if (config.getSpec() == SERVER_SPEC) {
+        } else if (spec == SERVER_SPEC) {
             PaintSettings.paintRevealsInvisible = PAINT_REVEALS_INVISIBLE.get();
-        } else if (config.getSpec() == CLIENT_SPEC) {
+        } else if (spec == CLIENT_SPEC) {
             boolean texturesChanged = PaintSettings.paintBrightness != PAINT_BRIGHTNESS.get();
             PaintSettings.paintBrightness = PAINT_BRIGHTNESS.get();
             PaintSettings.animateRoller = ANIMATE_ROLLER.get();

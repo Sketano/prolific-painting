@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${mod_version}",
+  "name": "${mod_name}",
+  "description": "${mod_description}",
+  "authors": ["${mod_authors}"],
+  "contact": {
+    "homepage": "https://github.com/Sketano/prolific-painting",
+    "sources": "https://github.com/Sketano/prolific-painting",
+    "issues": "https://github.com/Sketano/prolific-painting/issues"
+  },
+  "license": "${mod_license}",
+  "icon": "assets/${mod_id}/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.sketano.prolificpainting.fabric.ProlificPaintingFabric"],
+    "client": ["com.sketano.prolificpainting.fabric.client.ProlificPaintingFabricClient"]
+  },
+  "mixins": [
+    "prolificpainting.mixins.json",
+    "prolificpainting.fabric.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": "${fabric_loader_version_range}",
+    "fabric-api": "${fabric_api_version_range}",
+    "minecraft": "${minecraft_version}",
+    "java": ">=21",
+    "forgeconfigapiport": ">=21.1.0"
+  }
+}

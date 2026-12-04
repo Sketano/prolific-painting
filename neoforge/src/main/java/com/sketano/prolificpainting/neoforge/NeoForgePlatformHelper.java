@@ -42,6 +42,16 @@ public final class NeoForgePlatformHelper implements PlatformHelper {
     }
 
     @Override
+    public ChunkPaintData findPaintData(LevelChunk chunk) {
+        return chunk.getExistingData(NeoForgeAttachments.CHUNK_PAINT).orElse(null);
+    }
+
+    @Override
+    public void removePaintData(net.minecraft.world.level.chunk.ChunkAccess chunk) {
+        chunk.removeData(NeoForgeAttachments.CHUNK_PAINT);
+    }
+
+    @Override
     public EntitySplotches getSplotches(Entity entity) {
         return entity.getData(NeoForgeAttachments.SPLOTCHES);
     }
@@ -49,6 +59,11 @@ public final class NeoForgePlatformHelper implements PlatformHelper {
     @Override
     public boolean hasSplotches(Entity entity) {
         return entity.hasData(NeoForgeAttachments.SPLOTCHES) && !entity.getData(NeoForgeAttachments.SPLOTCHES).isEmpty();
+    }
+
+    @Override
+    public void removeSplotches(Entity entity) {
+        entity.removeData(NeoForgeAttachments.SPLOTCHES);
     }
 
     @Override

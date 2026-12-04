@@ -44,7 +44,7 @@ public final class PaintedBlocks {
         for (BlockPos pos : positions) PaintManager.paint(level, pos, paint.color(), paint.glow());
     }
 
-    /** The paint on the item that placed this block. NeoForge restores the item in hand for the place event. */
+    /** The paint on the item that placed this block. Both loaders call this before the placed item is used up. */
     @Nullable
     private static PaintedBlock paintIn(Player player, BlockState placed) {
         for (InteractionHand hand : InteractionHand.values()) {
@@ -62,19 +62,37 @@ public final class PaintedBlocks {
         if (entry != null) BROKEN.computeIfAbsent(level.dimension(), k -> new Long2ObjectOpenHashMap<>()).put(pos.asLong(), entry);
     }
 
-    /** The block's drops: with Silk Touch, the block's own item keeps the paint. */
+    /** The block's drops, as item entities (NeoForge's drops event): with Silk Touch, the block's own item keeps the paint. */
     public static void onDrops(ServerLevel level, BlockPos pos, BlockState state, List<ItemEntity> drops, ItemStack tool) {
-        Long2ObjectOpenHashMap<PaintEntry> broken = BROKEN.get(level.dimension());
-        PaintEntry entry = broken == null ? null : broken.remove(pos.asLong());
-        if (entry == null || entry.block() != state.getBlock() || !hasSilkTouch(level, tool)) return;
-        PaintedBlock paint = new PaintedBlock(entry.color(), entry.glow());
+        PaintedBlock paint = takeSilkTouchPaint(level, pos, state, tool);
+        if (paint == null) return;
         for (ItemEntity drop : drops) {
             ItemStack stack = drop.getItem();
-            if (stack.getItem() instanceof BlockItem item && item.getBlock() == state.getBlock()) {
-                stack.set(ModContent.paintedBlock.get(), paint);
-                drop.setItem(stack);
-            }
+            if (applyTo(stack, state, paint)) drop.setItem(stack);
         }
+    }
+
+    /** The same for drops still as item stacks, before they're spawned (Fabric, which has no drops event). */
+    public static void onDropStacks(ServerLevel level, BlockPos pos, BlockState state, List<ItemStack> drops, ItemStack tool) {
+        PaintedBlock paint = takeSilkTouchPaint(level, pos, state, tool);
+        if (paint == null) return;
+        for (ItemStack stack : drops) applyTo(stack, state, paint);
+    }
+
+    /** The paint the broken block's item should keep, or null. Forgets the noted paint either way. */
+    @Nullable
+    private static PaintedBlock takeSilkTouchPaint(ServerLevel level, BlockPos pos, BlockState state, ItemStack tool) {
+        Long2ObjectOpenHashMap<PaintEntry> broken = BROKEN.get(level.dimension());
+        PaintEntry entry = broken == null ? null : broken.remove(pos.asLong());
+        if (entry == null || entry.block() != state.getBlock() || !hasSilkTouch(level, tool)) return null;
+        return new PaintedBlock(entry.color(), entry.glow());
+    }
+
+    /** Paints the stack if it is the broken block's own item. */
+    private static boolean applyTo(ItemStack stack, BlockState state, PaintedBlock paint) {
+        if (!(stack.getItem() instanceof BlockItem item) || item.getBlock() != state.getBlock()) return false;
+        stack.set(ModContent.paintedBlock.get(), paint);
+        return true;
     }
 
     private static boolean hasSilkTouch(ServerLevel level, ItemStack tool) {

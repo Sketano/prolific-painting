@@ -14,9 +14,22 @@ import net.minecraft.world.level.chunk.LevelChunk;
  * each loader module ships one implementation, found through Java's ServiceLoader.
  */
 public interface PlatformHelper {
-    /** The paint stored on this chunk. Never null; empty if nothing is painted. */
-    /** Also works on chunks still being generated (worldgen structures). */
+    /**
+     * The paint stored on this chunk, created (empty) if it has none. Only for writing: to read,
+     * use {@link #findPaintData}, so chunks without paint never get a paint record. Also works on
+     * chunks still being generated (worldgen structures).
+     */
     ChunkPaintData getPaintData(net.minecraft.world.level.chunk.ChunkAccess chunk);
+
+    /** The paint stored on this chunk, or null if it has none. Never creates a record. */
+    @org.jetbrains.annotations.Nullable
+    ChunkPaintData findPaintData(LevelChunk chunk);
+
+    /**
+     * Drops the chunk's paint record (call once it's empty). Fabric saves every record it has, even
+     * empty ones, so without this a scrubbed chunk would keep an empty paint entry on disk forever.
+     */
+    void removePaintData(net.minecraft.world.level.chunk.ChunkAccess chunk);
 
     /**
      * Asks protection mods (claims) whether this player may change this block, for paint that
@@ -33,6 +46,9 @@ public interface PlatformHelper {
     com.sketano.prolificpainting.splotch.EntitySplotches getSplotches(net.minecraft.world.entity.Entity entity);
 
     boolean hasSplotches(net.minecraft.world.entity.Entity entity);
+
+    /** Drops the entity's splotch record (call once the last splotch is gone), for the same reason as {@link #removePaintData}. */
+    void removeSplotches(net.minecraft.world.entity.Entity entity);
 
     /** Paint carried by an entity (falling blocks), or null. */
     @org.jetbrains.annotations.Nullable

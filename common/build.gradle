@@ -10,7 +10,19 @@ neoForge {
     neoFormVersion = rootProject.neoform_version
 }
 
+repositories {
+    // Forge Config API Port (Fuzs's maven, hosted on GitHub)
+    maven {
+        url = 'https://raw.githubusercontent.com/Fuzss/modresources/main/maven/'
+        content { includeGroup 'fuzs.forgeconfigapiport' }
+    }
+}
+
 dependencies {
+    // NeoForge's config classes (config/PaintConfig), compile only. At runtime NeoForge has them
+    // built in, and on Fabric the required Forge Config API Port mod provides the same classes.
+    compileOnly "fuzs.forgeconfigapiport:forgeconfigapiport-common-neoforgeapi:${forge_config_api_port_version}"
+
     // Mixin annotations, for the Mixins shared by both loaders (common/.../mixin).
     compileOnly 'org.spongepowered:mixin:0.8.5'
     // MixinExtras annotations (@ModifyExpressionValue, @WrapOperation). Both loaders ship MixinExtras at runtime.

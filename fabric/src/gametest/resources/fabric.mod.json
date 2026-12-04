@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "prolificpainting-gametest",
+  "version": "1.0.0",
+  "name": "Prolific Painting GameTests",
+  "description": "Dev-only: runs Prolific Painting's shared GameTests on Fabric. Never shipped.",
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": ["com.sketano.prolificpainting.fabric.gametest.FabricGameTests"]
+  },
+  "depends": {
+    "prolificpainting": "*",
+    "common-protection-api": "*"
+  }
+}

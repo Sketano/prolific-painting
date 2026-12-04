@@ -90,10 +90,11 @@ public final class SplotchManager {
 
     /** Removes all paint from an entity (e.g. later: a wet sponge on a mob). */
     public static void clear(LivingEntity entity) {
+        if (!Services.PLATFORM.hasSplotches(entity)) return;
         EntitySplotches data = Services.PLATFORM.getSplotches(entity);
-        if (data.isEmpty()) return;
         data.list().clear();
         sync(entity, data.list());
+        Services.PLATFORM.removeSplotches(entity); // nothing left: the entity saves no splotch record
     }
 
     /** Once per server tick: age splotches, drop the expired ones. */
@@ -121,7 +122,10 @@ public final class SplotchManager {
             }
             // Clients age splotches on their own; we only resync when one disappears or washing speeds things up.
             if (removed || speed > 1 && entity.tickCount % TICKS_PER_SECOND == 0) sync(entity, list);
-            if (list.isEmpty()) it.remove();
+            if (list.isEmpty()) {
+                it.remove();
+                Services.PLATFORM.removeSplotches(entity);
+            }
         }
     }
 

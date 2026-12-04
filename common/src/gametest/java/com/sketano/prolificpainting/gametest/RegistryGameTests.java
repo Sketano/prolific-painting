@@ -1,4 +1,4 @@
-package com.sketano.prolificpainting.neoforge.gametest;
+package com.sketano.prolificpainting.gametest;
 
 import com.sketano.prolificpainting.ProlificPainting;
 import java.util.List;
@@ -8,16 +8,12 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Registry IDs are saved in worlds and used by datapacks, so they must never change by accident.
  * Registration moved into shared code for the Fabric port (registry/ModRegistration); this pins
- * every ID it registers, written out by hand on purpose. The Fabric module will run the same check.
+ * every ID it registers, written out by hand on purpose. Runs on both loaders.
  */
-@GameTestHolder(ProlificPainting.MOD_ID)
-@PrefixGameTestTemplate(false)
 public final class RegistryGameTests {
     private RegistryGameTests() {}
 

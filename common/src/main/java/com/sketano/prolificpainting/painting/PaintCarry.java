@@ -101,10 +101,13 @@ public final class PaintCarry {
     /** An entity joined a server level. */
     public static void onEntityJoin(ServerLevel level, Entity entity, boolean loadedFromDisk) {
         if (!(entity instanceof FallingBlockEntity falling)) return;
-        if (loadedFromDisk) {
-            if (Services.PLATFORM.getCarriedPaint(falling) != null) FALLING.add(falling);
+        // Already carrying paint: loaded from disk with it. Checked first because Fabric can't tell
+        // a loaded entity from a new one and always passes false.
+        if (Services.PLATFORM.getCarriedPaint(falling) != null) {
+            FALLING.add(falling);
             return;
         }
+        if (loadedFromDisk) return;
         Long2ObjectMap<PaintEntry> removed = REMOVED.get(level);
         PaintEntry paint = removed == null ? null : removed.get(falling.blockPosition().asLong());
         // Vanilla makes the entity at the block's own spot, right after removing the block.
