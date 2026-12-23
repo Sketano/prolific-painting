@@ -3,6 +3,7 @@ package com.sketano.prolificpainting.painting;
 import com.sketano.prolificpainting.network.ChunkPaintPayload;
 import com.sketano.prolificpainting.platform.Services;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.RenderShape;
@@ -31,9 +32,7 @@ public final class PaintManager {
     public static boolean paint(ServerLevel level, BlockPos pos, int color, boolean glow) {
         if (!level.isLoaded(pos)) return false; // never load chunks just to paint
         BlockState state = level.getBlockState(pos);
-        // Air and invisible blocks have nothing to paint. Signs and decorated pots are "invisible"
-        // as blocks but are drawn by their block entity, which we can paint.
-        if (state.isAir() || (state.getRenderShape() == RenderShape.INVISIBLE && !state.hasBlockEntity())) return false;
+        if (!canBePainted(state)) return false;
 
         try (PaintSync.Group ignored = PaintSync.group(level)) { // both halves of a door in one update
             boolean changed = paintOne(level, pos, state, color, glow);
@@ -44,12 +43,40 @@ public final class PaintManager {
         }
     }
 
+    /**
+     * Paints one face and leaves the rest of the block as it is, also if it was painted whole.
+     * Blocks without separate faces (see {@link FacePaintRules}) are painted whole.
+     * @return true if any paint actually changed
+     */
+    public static boolean paintFace(ServerLevel level, BlockPos pos, Direction face, int color, boolean glow) {
+        if (!level.isLoaded(pos)) return false;
+        BlockState state = level.getBlockState(pos);
+        if (!FacePaintRules.allowsFaces(state)) return paint(level, pos, color, glow);
+        if (!canBePainted(state)) return false;
+
+        FacePaints.Face paint = new FacePaints.Face(color, glow);
+        PaintEntry old = get(level, pos); // null if the paint there belonged to a block that's gone
+        PaintEntry entry = old == null
+                ? PaintEntry.ofFaces(FacePaints.NONE.with(face, paint), state.getBlock())
+                : old.withFace(face, paint).withBlock(state.getBlock());
+        return store(level, pos, entry);
+    }
+
+    /** Air and invisible blocks have nothing to paint. */
+    private static boolean canBePainted(BlockState state) {
+        // Signs and decorated pots are "invisible" as blocks but are drawn by their block entity, which we can paint.
+        return !state.isAir() && (state.getRenderShape() != RenderShape.INVISIBLE || state.hasBlockEntity());
+    }
+
     private static boolean paintOne(ServerLevel level, BlockPos pos, BlockState state, int color, boolean glow) {
+        return store(level, pos, new PaintEntry(color & 0xFFFFFF, glow, state.getBlock()));
+    }
+
+    /** Saves a block's new paint and tells everyone who needs to know. @return false if it already had exactly this paint */
+    private static boolean store(ServerLevel level, BlockPos pos, PaintEntry entry) {
         LevelChunk chunk = level.getChunkAt(pos);
         ChunkPaintData data = Services.PLATFORM.getPaintData(chunk);
-        PaintEntry old = data.get(pos);
-        PaintEntry entry = new PaintEntry(color & 0xFFFFFF, glow, state.getBlock());
-        if (entry.equals(old)) return false;
+        if (entry.equals(data.get(pos))) return false;
 
         data.put(pos, entry);
         chunk.setUnsaved(true);
@@ -71,6 +98,18 @@ public final class PaintManager {
             }
             return changed;
         }
+    }
+
+    /**
+     * Scrubs one face if the block was painted by face, or all of it if it was painted whole.
+     * @return true if there was paint to remove
+     */
+    public static boolean clearFace(ServerLevel level, BlockPos pos, Direction face) {
+        PaintEntry old = get(level, pos);
+        if (old == null || old.faces() == null) return clear(level, pos);
+        if (!old.covers(face)) return false;
+        PaintEntry left = old.withFace(face, null);
+        return left == null ? clearOne(level, pos) : store(level, pos, left);
     }
 
     private static boolean clearOne(ServerLevel level, BlockPos pos) {
@@ -98,12 +137,7 @@ public final class PaintManager {
             return;
         }
         // Same object, new block (cauldron filled, flower potted...): keep the paint, follow the block.
-        LevelChunk chunk = level.getChunkAt(pos);
-        PaintEntry moved = new PaintEntry(entry.color(), entry.glow(), newState.getBlock());
-        data.put(pos, moved);
-        chunk.setUnsaved(true);
-        chunkChanged.accept(level, chunk.getPos());
-        PaintSync.changed(level, pos, moved);
+        store(level, pos, entry.withBlock(newState.getBlock()));
     }
 
     /** True if this block currently has (non-stale) paint. */

@@ -20,6 +20,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 /**
  * Testing commands (operators only):
  *   /prolificpainting paint <from> <to> <dye> [glow]
+ *   /prolificpainting paintface <pos> <face> <dye> [glow]
  *   /prolificpainting scrub <from> <to>
  *   /prolificpainting gallery <dye>   builds a test wall, see {@link PaintGallery}
  * Dye names come from vanilla's dye list, so Dye Depot's colors work too.
@@ -47,6 +48,7 @@ public final class PaintCommand {
                                                 .executes(ctx -> run(ctx, dye(StringArgumentType.getString(ctx, "dye")), false))
                                                 .then(Commands.literal("glow")
                                                         .executes(ctx -> run(ctx, dye(StringArgumentType.getString(ctx, "dye")), true)))))))
+                .then(PaintFaceCommand.build())
                 .then(Commands.literal("dbg").then(Commands.argument("p", BlockPosArgument.blockPos()).executes(ctx -> {
                     BlockPos p = BlockPosArgument.getBlockPos(ctx, "p"); ServerLevel l = ctx.getSource().getLevel();
                     String raw = l.isLoaded(p) ? String.valueOf(java.util.Optional.ofNullable(com.sketano.prolificpainting.platform.Services.PLATFORM.findPaintData(l.getChunkAt(p))).map(d -> d.get(p)).orElse(null)) : "unloaded";
@@ -63,7 +65,7 @@ public final class PaintCommand {
                                         .executes(ctx -> run(ctx, null, false))))));
     }
 
-    private static DyeColor dye(String name) throws CommandSyntaxException {
+    static DyeColor dye(String name) throws CommandSyntaxException {
         DyeColor dye = DyeColor.byName(name, null);
         if (dye == null) throw UNKNOWN_DYE.create(name);
         return dye;

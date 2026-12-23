@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiFunction;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.BlockGetter;
@@ -43,7 +44,8 @@ public final class PaintMapColors {
             return original;
         }
         if (paint == null || !PaintFamilies.keepsPaint(paint.block(), state)) return original;
-        return mapColor(paint.color());
+        if (!paint.covers(Direction.UP)) return original; // maps look down: only paint on top shows
+        return mapColor(paint.color(Direction.UP));
     }
 
     /** A vanilla dye's own map color, or the nearest map color. */

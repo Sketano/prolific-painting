@@ -8,6 +8,7 @@ import net.minecraft.client.particle.TerrainParticle;
 import net.minecraft.client.particle.TextureSheetParticle;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -41,8 +42,10 @@ abstract class TerrainParticleMixin extends TextureSheetParticle implements Pain
                                         BlockState state, BlockPos pos, CallbackInfo ci) {
         PaintEntry paint = PaintedParticles.paintAt(state, pos);
         if (paint == null) return;
-        int rgb = paint.color();
-        boolean glow = paint.glow();
+        Direction face = PaintedParticles.faceAt(pos, x, y, z);
+        if (!paint.covers(face)) return;
+        int rgb = paint.color(face);
+        boolean glow = paint.glow(face);
         // Replaces vanilla's block tint (grass, leaves), as painted blocks do.
         rCol = PaintedParticles.channel((rgb >> 16) & 0xFF, glow);
         gCol = PaintedParticles.channel((rgb >> 8) & 0xFF, glow);

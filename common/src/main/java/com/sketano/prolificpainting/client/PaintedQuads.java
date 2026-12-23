@@ -8,6 +8,7 @@ import java.util.List;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -30,14 +31,27 @@ public final class PaintedQuads {
 
     private PaintedQuads() {}
 
+    /**
+     * The block's quads with its paint on them. With paint on separate faces, a quad belongs to the
+     * face it points at (slanted quads: the nearest one), so "top" covers both steps of a stair.
+     */
     public static List<BakedQuad> paint(BlockState state, List<BakedQuad> quads, PaintEntry paint) {
         if (quads.isEmpty()) return quads;
         boolean cauldron = state.is(BlockTags.CAULDRONS);
+        if (!anyPainted(quads, paint)) return quads; // one side at a time is asked for, and it may be bare
         List<BakedQuad> out = new ArrayList<>(quads.size());
         for (BakedQuad quad : quads) {
-            out.add(cauldron && isCauldronContents(quad) ? quad : paint(quad, paint.color(), paint.glow()));
+            Direction face = quad.getDirection();
+            boolean painted = paint.covers(face) && !(cauldron && isCauldronContents(quad));
+            out.add(painted ? paint(quad, paint.color(face), paint.glow(face)) : quad);
         }
         return out;
+    }
+
+    private static boolean anyPainted(List<BakedQuad> quads, PaintEntry paint) {
+        if (paint.faces() == null) return true;
+        for (BakedQuad quad : quads) if (paint.covers(quad.getDirection())) return true;
+        return false;
     }
 
     public static BakedQuad paint(BakedQuad quad, int rgb, boolean glow) {

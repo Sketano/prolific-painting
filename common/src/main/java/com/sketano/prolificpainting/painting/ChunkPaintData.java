@@ -19,11 +19,12 @@ import net.minecraft.world.level.block.Block;
  */
 public final class ChunkPaintData {
     /** Bump when the saved format changes, and keep reading the old one (see {@link #CODEC}). */
-    public static final int DATA_VERSION = 3;
+    public static final int DATA_VERSION = 4;
     // Version history:
     // 1: a list of pos, color, block
     // 2: + optional "glow" (missing = false, so version 1 data loads unchanged)
     // 3: each paint listed once, blocks point to it (see PalettedPaint.Saved)
+    // 4: + optional "faces" on a paint (missing = whole block, so version 3 data loads unchanged)
     // Versions 1 and 2 never wrote their number: the codec left "version" out because it equaled its
     // default. So old saves are recognized by their shape (an "entries" list), not by a number.
 

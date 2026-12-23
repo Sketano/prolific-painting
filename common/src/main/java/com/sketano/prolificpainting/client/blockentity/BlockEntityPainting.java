@@ -99,6 +99,9 @@ public final class BlockEntityPainting {
         PaintEntry paint = blockEntity.getLevel() == null ? null
                 : com.sketano.prolificpainting.client.PaintLookup.get(blockEntity.getLevel(), blockEntity.getBlockPos());
         if (paint == null || !PaintFamilies.keepsPaint(paint.block(), blockEntity.getBlockState())) return buffers;
+        // Parts drawn by special code don't say which face they belong to: with paint on separate
+        // faces they stay unpainted, rather than all taking one face's color.
+        if (paint.faces() != null) return buffers;
         // Heads draw from a mob skin, not an atlas sprite: see SkullPainting.
         if (blockEntity instanceof net.minecraft.world.level.block.entity.SkullBlockEntity head) return SkullPainting.wrap(head, paint, buffers);
         return type -> {

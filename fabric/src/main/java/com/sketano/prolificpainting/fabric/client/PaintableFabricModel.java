@@ -22,6 +22,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.BlockAndTintGetter;
@@ -99,12 +100,15 @@ public final class PaintableFabricModel extends ForwardingBakedModel {
             if (cauldron && PaintedQuads.isCauldronContents(quad.colorIndex() != -1, sprite)) {
                 return !glowLiquid || PaintableFabricModel.glowLiquid(quad);
             }
+            Direction face = quad.lightFace(); // the same face BakedQuad.getDirection gives on NeoForge; never null
+            if (!paint.covers(face)) return true; // a bare face of a block painted by face
+            boolean glow = paint.glow(face);
             int[] v = VERTICES.get();
             quad.toVanilla(v, 0);
-            PaintedQuads.paintVertices(v, sprite, paint.color(), paint.glow());
+            PaintedQuads.paintVertices(v, sprite, paint.color(face), glow);
             quad.fromVanilla(v, 0);
             quad.colorIndex(-1); // the paint replaces block tints (grass, leaves, water color)
-            if (paint.glow()) quad.material(glowMaterial(quad.material()));
+            if (glow) quad.material(glowMaterial(quad.material()));
             return true;
         }
     }

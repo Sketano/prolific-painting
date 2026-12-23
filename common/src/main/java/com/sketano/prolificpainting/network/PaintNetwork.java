@@ -8,7 +8,7 @@ public final class PaintNetwork {
      * older client can't read them and doesn't send them (paint won't show), instead of breaking the
      * connection.
      *
-     * <p>1: one packet per painted block. 2: compact, grouped paint packets.
+     * <p>1: one packet per painted block. 2: compact, grouped paint packets, with paint per face.
      */
     public static final String VERSION = "2";
 

@@ -78,6 +78,9 @@ public final class FlywheelPaint {
         if (!PaintSettings.paintBlockEntities || blockEntity.getLevel() == null) return context;
         PaintEntry paint = PaintLookup.get(blockEntity.getLevel(), blockEntity.getBlockPos());
         if (paint == null || !PaintFamilies.keepsPaint(paint.block(), blockEntity.getBlockState())) return context;
+        // Parts drawn by special code don't say which face they belong to: with paint on separate
+        // faces they stay unpainted, rather than all taking one face's color.
+        if (paint.faces() != null) return context;
         return new PaintedContext(context, paint.color() & 0xFFFFFF, paint.glow());
     }
 

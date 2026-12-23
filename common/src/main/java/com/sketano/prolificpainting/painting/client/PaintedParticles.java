@@ -7,6 +7,7 @@ import com.sketano.prolificpainting.painting.PaintEntry;
 import com.sketano.prolificpainting.painting.PaintFamilies;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
@@ -30,6 +31,11 @@ public final class PaintedParticles {
         if (!PaintSettings.paintedParticles || pos == null) return null;
         PaintEntry paint = ClientPaintCache.get(pos); // one map lookup; nothing when no paint is loaded
         return paint != null && PaintFamilies.keepsPaint(paint.block(), state) ? paint : null;
+    }
+
+    /** The face of the block that a particle starting at x, y, z comes from (the nearest one). */
+    public static Direction faceAt(BlockPos pos, double x, double y, double z) {
+        return Direction.getNearest(x - pos.getX() - 0.5, y - pos.getY() - 0.5, z - pos.getZ() - 0.5);
     }
 
     /**
