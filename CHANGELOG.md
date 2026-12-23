@@ -7,6 +7,7 @@ All notable changes to Prolific Painting, newest first. Written for players and 
 - Painting in heavily painted areas takes less work for the game, and a roller stroke now reaches other players as one update per chunk instead of one per block. Painted chunks also take less data to send and save.
 - Worlds painted in earlier versions load as before and are converted as they save. Back up first if you might go back: older versions of the mod can't read block paint saved by this one.
 - Multiplayer: the server and all players need to update together. On NeoForge a mismatch is refused when joining; on Fabric, players on another version won't see block paint.
+- Painted blocks, pistons and piston heads now stay painted while a piston moves them, instead of going bare until they land.
 - Distant Horizons 3.4.1: new paint should no longer go missing in the distance when Distant Horizons was busy with that chunk while you painted.
 
 ## 0.2.0-beta
