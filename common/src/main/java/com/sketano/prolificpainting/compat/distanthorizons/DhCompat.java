@@ -14,11 +14,11 @@ import com.seibel.distanthorizons.api.methods.events.abstractEvents.DhApiBlockCo
 import com.seibel.distanthorizons.api.methods.events.abstractEvents.DhApiBlockStateWrapperCreatedEvent;
 import com.seibel.distanthorizons.api.methods.events.abstractEvents.DhApiChunkProcessingEvent;
 import com.seibel.distanthorizons.api.methods.events.sharedParameterObjects.DhApiEventParam;
-import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import java.lang.ref.WeakReference;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.IntFunction;
 import java.util.function.LongFunction;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -49,7 +49,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class DhCompat {
     /** Client paint lookup by chunk key, set by {@code DhClientCompat}. Null on dedicated servers. */
-    public static volatile @Nullable LongFunction<Int2ObjectMap<PaintEntry>> clientPaint;
+    public static volatile @Nullable LongFunction<? extends IntFunction<PaintEntry>> clientPaint;
 
     /** What to hand DH for a chunk rebuild. Builds that know DH's internals add paint to DH's change check. */
     @FunctionalInterface
@@ -117,10 +117,10 @@ public final class DhCompat {
     }
 
     @Nullable
-    private static Int2ObjectMap<PaintEntry> chunkPaint(IDhApiLevelWrapper levelWrapper, int chunkX, int chunkZ) {
+    private static IntFunction<PaintEntry> chunkPaint(IDhApiLevelWrapper levelWrapper, int chunkX, int chunkZ) {
         long key = ChunkPos.asLong(chunkX, chunkZ);
         if (levelWrapper.getWrappedMcObject() instanceof ServerLevel level) return ServerPaintIndex.get(level.dimension(), key);
-        LongFunction<Int2ObjectMap<PaintEntry>> client = clientPaint;
+        LongFunction<? extends IntFunction<PaintEntry>> client = clientPaint;
         return client == null ? null : client.apply(key);
     }
 
@@ -137,9 +137,9 @@ public final class DhCompat {
             if (!PaintSettings.distantHorizonsPaint) return;
             EventParam p = event.value;
             Object[] last = LAST.get();
-            Int2ObjectMap<PaintEntry> paint;
+            IntFunction<PaintEntry> paint;
             if (((WeakReference<?>) last[0]).get() == p) {
-                @SuppressWarnings("unchecked") Int2ObjectMap<PaintEntry> cached = (Int2ObjectMap<PaintEntry>) last[1];
+                @SuppressWarnings("unchecked") IntFunction<PaintEntry> cached = (IntFunction<PaintEntry>) last[1];
                 paint = cached;
             } else {
                 paint = chunkPaint(p.levelWrapper, p.chunkX, p.chunkZ);
@@ -148,7 +148,7 @@ public final class DhCompat {
             }
             if (paint == null) return;
 
-            PaintEntry entry = paint.get(ChunkPaintData.pack(p.relativeBlockPosX, p.blockPosY, p.relativeBlockPosZ));
+            PaintEntry entry = paint.apply(ChunkPaintData.pack(p.relativeBlockPosX, p.blockPosY, p.relativeBlockPosZ));
             if (entry == null) return;
             IDhApiBlockStateWrapper current = p.currentBlock;
             // Only full, solid blocks: DH draws see-through ones (glass, leaves, plants) differently,

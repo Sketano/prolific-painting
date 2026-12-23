@@ -4,6 +4,10 @@ All notable changes to Prolific Painting, newest first. Written for players and 
 
 ## Unreleased
 
+- Painting in heavily painted areas takes less work for the game, and a roller stroke now reaches other players as one update per chunk instead of one per block. Painted chunks also take less data to send and save.
+- Worlds painted in earlier versions load as before and are converted as they save. Back up first if you might go back: older versions of the mod can't read block paint saved by this one.
+- Multiplayer: the server and all players need to update together. On NeoForge a mismatch is refused when joining; on Fabric, players on another version won't see block paint.
+
 ## 0.2.0-beta
 
 - Fabric version: Prolific Painting now runs on Fabric for Minecraft 1.21.1 as well as NeoForge, with the same features and the same config files. On Fabric it needs Fabric API and Forge Config API Port; install Mod Menu to open the config screen. Works with Sodium, Iris, Jade and Distant Horizons. Not on Fabric: Create and Flywheel support (Create has no Fabric version for 1.21.1) and Sable support. Claim protection on Fabric works with claim mods that support the Common Protection API.

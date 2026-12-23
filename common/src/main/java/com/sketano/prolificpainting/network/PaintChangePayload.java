@@ -1,29 +1,25 @@
 package com.sketano.prolificpainting.network;
 
 import com.sketano.prolificpainting.ProlificPainting;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.Registries;
+import com.sketano.prolificpainting.painting.PalettedPaint;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.ChunkPos;
 
 /**
- * Server → client: one block was painted or scrubbed. Only sent when something changes.
- *
- * @param painted false means the paint was removed (color, glow and block are ignored)
+ * Server → client: blocks in one chunk were painted or scrubbed, all by the same action (one block
+ * for a brush, a whole patch for a roller). Only sent when something changes.
  */
-public record PaintChangePayload(BlockPos pos, boolean painted, int color, boolean glow, Block block) implements CustomPacketPayload {
-    public static final Type<PaintChangePayload> TYPE = new Type<>(ProlificPainting.id("paint_change"));
+public record PaintChangePayload(ChunkPos chunkPos, PalettedPaint changes) implements CustomPacketPayload {
+    public static final Type<PaintChangePayload> TYPE = new Type<>(ProlificPainting.id("paint_change_v" + PaintNetwork.VERSION));
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, PaintChangePayload> STREAM_CODEC = StreamCodec.composite(
-            BlockPos.STREAM_CODEC, PaintChangePayload::pos,
-            ByteBufCodecs.BOOL, PaintChangePayload::painted,
-            ByteBufCodecs.INT, PaintChangePayload::color,
-            ByteBufCodecs.BOOL, PaintChangePayload::glow,
-            ByteBufCodecs.registry(Registries.BLOCK), PaintChangePayload::block,
-            PaintChangePayload::new);
+    public static final StreamCodec<RegistryFriendlyByteBuf, PaintChangePayload> STREAM_CODEC = StreamCodec.of(
+            (buf, payload) -> {
+                buf.writeChunkPos(payload.chunkPos);
+                PalettedPaint.STREAM_CODEC.encode(buf, payload.changes);
+            },
+            buf -> new PaintChangePayload(buf.readChunkPos(), PalettedPaint.STREAM_CODEC.decode(buf)));
 
     @Override
     public Type<? extends CustomPacketPayload> type() {

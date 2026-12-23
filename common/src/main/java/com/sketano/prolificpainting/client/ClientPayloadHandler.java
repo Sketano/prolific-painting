@@ -2,7 +2,7 @@ package com.sketano.prolificpainting.client;
 
 import com.sketano.prolificpainting.network.ChunkPaintPayload;
 import com.sketano.prolificpainting.network.PaintChangePayload;
-import com.sketano.prolificpainting.painting.PaintEntry;
+import com.sketano.prolificpainting.painting.ChunkPaintData;
 
 /** Applies paint packets on the client. Must be called on the main client thread. */
 public final class ClientPayloadHandler {
@@ -13,7 +13,7 @@ public final class ClientPayloadHandler {
     public static volatile java.util.function.Consumer<net.minecraft.world.level.ChunkPos> chunkPaintChanged = pos -> {};
 
     public static void handleChunk(ChunkPaintPayload payload) {
-        ClientPaintCache.setChunk(payload.chunkPos(), payload.entries());
+        ClientPaintCache.setChunk(payload.chunkPos(), payload.paint());
         chunkPaintChanged.accept(payload.chunkPos());
     }
 
@@ -30,8 +30,7 @@ public final class ClientPayloadHandler {
     }
 
     public static void handleChange(PaintChangePayload payload) {
-        ClientPaintCache.applyChange(payload.pos(),
-                payload.painted() ? new PaintEntry(payload.color(), payload.glow(), payload.block()) : null);
-        paintChanged.accept(payload.pos());
+        ClientPaintCache.applyChanges(payload.chunkPos(), payload.changes());
+        payload.changes().forEach((packed, paint) -> paintChanged.accept(ChunkPaintData.unpack(payload.chunkPos(), packed)));
     }
 }

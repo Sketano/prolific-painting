@@ -3,6 +3,7 @@ package com.sketano.prolificpainting.roller;
 import com.sketano.prolificpainting.PaintSettings;
 import com.sketano.prolificpainting.interaction.PaintInteractions;
 import com.sketano.prolificpainting.painting.PaintManager;
+import com.sketano.prolificpainting.painting.PaintSync;
 import com.sketano.prolificpainting.tools.PaintTools;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,18 +28,20 @@ public final class RollerPainting {
         int painted = 0;
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         BlockPos.MutableBlockPos front = new BlockPos.MutableBlockPos();
-        for (int a = -radius; a <= radius; a++) {
-            for (int b = -radius; b <= radius; b++) {
-                if (painted >= source.available()) break;
-                pos.set(center).move(u, a).move(v, b);
-                if (!level.isLoaded(pos)) continue;
-                BlockState state = level.getBlockState(pos);
-                if (state.isAir()) continue;
-                front.setWithOffset(pos, face);
-                // The clicked block always counts; others only if their face is visible on this side.
-                boolean exposed = (a == 0 && b == 0) || !level.getBlockState(front).isSolidRender(level, front);
-                if (!exposed || !PaintInteractions.canEditRemotely(player, level, pos)) continue;
-                if (PaintManager.paint(level, pos.immutable(), source.paint().color(), source.paint().glow())) painted++;
+        try (PaintSync.Group ignored = PaintSync.group(level)) { // the whole stroke is one update for players
+            for (int a = -radius; a <= radius; a++) {
+                for (int b = -radius; b <= radius; b++) {
+                    if (painted >= source.available()) break;
+                    pos.set(center).move(u, a).move(v, b);
+                    if (!level.isLoaded(pos)) continue;
+                    BlockState state = level.getBlockState(pos);
+                    if (state.isAir()) continue;
+                    front.setWithOffset(pos, face);
+                    // The clicked block always counts; others only if their face is visible on this side.
+                    boolean exposed = (a == 0 && b == 0) || !level.getBlockState(front).isSolidRender(level, front);
+                    if (!exposed || !PaintInteractions.canEditRemotely(player, level, pos)) continue;
+                    if (PaintManager.paint(level, pos.immutable(), source.paint().color(), source.paint().glow())) painted++;
+                }
             }
         }
         if (painted > 0) {

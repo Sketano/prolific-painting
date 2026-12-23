@@ -1,15 +1,16 @@
 package com.sketano.prolificpainting.painting;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.sketano.prolificpainting.ProlificPainting;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
-import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 
 /**
@@ -17,29 +18,34 @@ import net.minecraft.world.level.block.Block;
  * Keys are chunk-local positions packed into one int (see {@link #pack}).
  */
 public final class ChunkPaintData {
-    /** Bump when the saved format changes, and add a migration in {@link #fromSaved}. */
-    public static final int DATA_VERSION = 2;
+    /** Bump when the saved format changes, and keep reading the old one (see {@link #CODEC}). */
+    public static final int DATA_VERSION = 3;
     // Version history:
-    // 1: pos, color, block
+    // 1: a list of pos, color, block
     // 2: + optional "glow" (missing = false, so version 1 data loads unchanged)
+    // 3: each paint listed once, blocks point to it (see PalettedPaint.Saved)
+    // Versions 1 and 2 never wrote their number: the codec left "version" out because it equaled its
+    // default. So old saves are recognized by their shape (an "entries" list), not by a number.
 
-    private record SavedEntry(int pos, int color, boolean glow, ResourceLocation block) {
-        static final Codec<SavedEntry> CODEC = RecordCodecBuilder.create(i -> i.group(
-                Codec.INT.fieldOf("pos").forGetter(SavedEntry::pos),
-                Codec.INT.fieldOf("color").forGetter(SavedEntry::color),
-                Codec.BOOL.optionalFieldOf("glow", false).forGetter(SavedEntry::glow),
-                ResourceLocation.CODEC.fieldOf("block").forGetter(SavedEntry::block)
-        ).apply(i, SavedEntry::new));
+    private record OldEntry(int pos, int color, boolean glow, ResourceLocation block) {
+        static final Codec<OldEntry> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.INT.fieldOf("pos").forGetter(OldEntry::pos),
+                Codec.INT.fieldOf("color").forGetter(OldEntry::color),
+                Codec.BOOL.optionalFieldOf("glow", false).forGetter(OldEntry::glow),
+                ResourceLocation.CODEC.fieldOf("block").forGetter(OldEntry::block)
+        ).apply(i, OldEntry::new));
     }
 
-    private record Saved(int version, List<SavedEntry> entries) {
-        static final Codec<Saved> CODEC = RecordCodecBuilder.create(i -> i.group(
-                Codec.INT.optionalFieldOf("version", DATA_VERSION).forGetter(Saved::version),
-                SavedEntry.CODEC.listOf().fieldOf("entries").forGetter(Saved::entries)
-        ).apply(i, Saved::new));
-    }
+    /** Versions 1 and 2. Only read, never written. */
+    private static final Codec<ChunkPaintData> OLD_CODEC = OldEntry.CODEC.listOf().fieldOf("entries").codec().flatXmap(
+            entries -> DataResult.success(fromOldEntries(entries)),
+            data -> DataResult.error(() -> "The old chunk paint format is only read, never written"));
 
-    public static final Codec<ChunkPaintData> CODEC = Saved.CODEC.xmap(ChunkPaintData::fromSaved, ChunkPaintData::toSaved);
+    private static final Codec<ChunkPaintData> CURRENT_CODEC = PalettedPaint.Saved.CODEC.xmap(
+            ChunkPaintData::fromSaved, data -> PalettedPaint.of(data.entries).toSaved(DATA_VERSION));
+
+    /** Writes the current format, reads all of them. */
+    public static final Codec<ChunkPaintData> CODEC = Codec.withAlternative(CURRENT_CODEC, OLD_CODEC);
 
     private final Int2ObjectOpenHashMap<PaintEntry> entries = new Int2ObjectOpenHashMap<>();
 
@@ -50,6 +56,11 @@ public final class ChunkPaintData {
 
     public static int pack(int x, int y, int z) {
         return (y << 8) | ((z & 15) << 4) | (x & 15);
+    }
+
+    /** The world position of a packed one. */
+    public static BlockPos unpack(ChunkPos chunk, int packed) {
+        return chunk.getBlockAt(localX(packed), y(packed), localZ(packed));
     }
 
     public static int localX(int packed) { return packed & 15; }
@@ -77,13 +88,19 @@ public final class ChunkPaintData {
         return it.unimi.dsi.fastutil.ints.Int2ObjectMaps.unmodifiable(entries);
     }
 
-    private static ChunkPaintData fromSaved(Saved saved) {
+    private static ChunkPaintData fromSaved(PalettedPaint.Saved saved) {
         ChunkPaintData data = new ChunkPaintData();
         if (saved.version() > DATA_VERSION) {
             ProlificPainting.LOGGER.warn("Chunk paint was saved by a newer Prolific Painting (format {}); loading what we understand.", saved.version());
         }
+        saved.forEach((packed, paint) -> data.entries.put(packed, paint));
+        return data;
+    }
+
+    private static ChunkPaintData fromOldEntries(List<OldEntry> entries) {
+        ChunkPaintData data = new ChunkPaintData();
         int dropped = 0;
-        for (SavedEntry e : saved.entries()) {
+        for (OldEntry e : entries) {
             // If the painted block's mod was removed, drop that paint instead of failing the whole chunk.
             Block block = BuiltInRegistries.BLOCK.getOptional(e.block()).orElse(null);
             if (block == null) {
@@ -96,13 +113,5 @@ public final class ChunkPaintData {
             ProlificPainting.LOGGER.warn("Dropped paint on {} block(s) whose block no longer exists.", dropped);
         }
         return data;
-    }
-
-    private Saved toSaved() {
-        List<SavedEntry> list = new ArrayList<>(entries.size());
-        for (Int2ObjectMap.Entry<PaintEntry> e : entries.int2ObjectEntrySet()) {
-            list.add(new SavedEntry(e.getIntKey(), e.getValue().color(), e.getValue().glow(), BuiltInRegistries.BLOCK.getKey(e.getValue().block())));
-        }
-        return new Saved(DATA_VERSION, list);
     }
 }

@@ -1,12 +1,10 @@
 package com.sketano.prolificpainting.painting;
 
 import com.sketano.prolificpainting.network.ChunkPaintPayload;
-import com.sketano.prolificpainting.network.PaintChangePayload;
 import com.sketano.prolificpainting.platform.Services;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -37,11 +35,13 @@ public final class PaintManager {
         // as blocks but are drawn by their block entity, which we can paint.
         if (state.isAir() || (state.getRenderShape() == RenderShape.INVISIBLE && !state.hasBlockEntity())) return false;
 
-        boolean changed = paintOne(level, pos, state, color, glow);
-        for (BlockPos part : MultiBlockParts.otherParts(level, pos, state)) {
-            changed |= paintOne(level, part, level.getBlockState(part), color, glow);
+        try (PaintSync.Group ignored = PaintSync.group(level)) { // both halves of a door in one update
+            boolean changed = paintOne(level, pos, state, color, glow);
+            for (BlockPos part : MultiBlockParts.otherParts(level, pos, state)) {
+                changed |= paintOne(level, part, level.getBlockState(part), color, glow);
+            }
+            return changed;
         }
-        return changed;
     }
 
     private static boolean paintOne(ServerLevel level, BlockPos pos, BlockState state, int color, boolean glow) {
@@ -54,8 +54,7 @@ public final class PaintManager {
         data.put(pos, entry);
         chunk.setUnsaved(true);
         chunkChanged.accept(level, chunk.getPos());
-        Services.PLATFORM.sendToPlayersTrackingChunk(level, chunk.getPos(),
-                new PaintChangePayload(pos.immutable(), true, entry.color(), entry.glow(), entry.block()));
+        PaintSync.changed(level, pos, entry);
         return true;
     }
 
@@ -65,11 +64,13 @@ public final class PaintManager {
      */
     public static boolean clear(ServerLevel level, BlockPos pos) {
         if (!level.isLoaded(pos)) return false;
-        boolean changed = clearOne(level, pos);
-        for (BlockPos part : MultiBlockParts.otherParts(level, pos, level.getBlockState(pos))) {
-            changed |= clearOne(level, part);
+        try (PaintSync.Group ignored = PaintSync.group(level)) {
+            boolean changed = clearOne(level, pos);
+            for (BlockPos part : MultiBlockParts.otherParts(level, pos, level.getBlockState(pos))) {
+                changed |= clearOne(level, part);
+            }
+            return changed;
         }
-        return changed;
     }
 
     private static boolean clearOne(ServerLevel level, BlockPos pos) {
@@ -80,8 +81,7 @@ public final class PaintManager {
         if (data.isEmpty()) Services.PLATFORM.removePaintData(chunk); // nothing left: the chunk saves no paint record
         chunk.setUnsaved(true);
         chunkChanged.accept(level, chunk.getPos());
-        Services.PLATFORM.sendToPlayersTrackingChunk(level, chunk.getPos(),
-                new PaintChangePayload(pos.immutable(), false, 0, false, Blocks.AIR));
+        PaintSync.changed(level, pos, null);
         return true;
     }
 
@@ -103,8 +103,7 @@ public final class PaintManager {
         data.put(pos, moved);
         chunk.setUnsaved(true);
         chunkChanged.accept(level, chunk.getPos());
-        Services.PLATFORM.sendToPlayersTrackingChunk(level, chunk.getPos(),
-                new PaintChangePayload(pos.immutable(), true, moved.color(), moved.glow(), moved.block()));
+        PaintSync.changed(level, pos, moved);
     }
 
     /** True if this block currently has (non-stale) paint. */

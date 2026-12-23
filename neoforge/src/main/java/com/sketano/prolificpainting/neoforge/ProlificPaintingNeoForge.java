@@ -12,6 +12,7 @@ import com.sketano.prolificpainting.network.FallingPaintPayload;
 import com.sketano.prolificpainting.network.HeldToolStatePayload;
 import com.sketano.prolificpainting.network.HoldToolPayload;
 import com.sketano.prolificpainting.network.PaintChangePayload;
+import com.sketano.prolificpainting.network.PaintNetwork;
 import com.sketano.prolificpainting.painting.PaintCarry;
 import com.sketano.prolificpainting.painting.PaintManager;
 import com.sketano.prolificpainting.painting.PistonPaint;
@@ -112,7 +113,7 @@ public final class ProlificPaintingNeoForge {
     }
 
     private static void registerPayloads(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("1");
+        PayloadRegistrar registrar = event.registrar(PaintNetwork.VERSION);
         // Handlers only ever run on the client; the client classes they touch are loaded lazily.
         registrar.playToClient(ChunkPaintPayload.TYPE, ChunkPaintPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> ClientPayloadHandler.handleChunk(payload)));
