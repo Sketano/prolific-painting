@@ -25,7 +25,7 @@ import net.minecraft.gametest.framework.TestFunction;
 public final class SharedGameTests {
     private static final List<Class<?>> CLASSES = List.of(PaintingGameTests.class, ToolGameTests.class, RegistryGameTests.class,
             SavedDataGameTests.class, InvisibilityGameTests.class, PaintStorageGameTests.class, FacePaintGameTests.class,
-            FacePaintMoveGameTests.class);
+            FacePaintMoveGameTests.class, DetailBrushGameTests.class);
 
     private SharedGameTests() {}
 

@@ -4,6 +4,9 @@ All notable changes to Prolific Painting, newest first. Written for players and 
 
 ## Unreleased
 
+- New tool: the Detail Brush. It paints only the block face you click, so one block can have up to six different paints, glow paint included. Dip it like the regular brush, or paint from a palette or paint bucket in your other hand. Doors, chests, plants and similar blocks are still painted whole. New options: turn it off, and strokes per dip.
+- Blocks painted by face keep each face when pushed by pistons, falling, broken with Silk Touch and placed again, or saved in structures, and the paint turns with the block. A painted block item names all its paints. Jade shows the paint of the face you look at.
+- The Scrubbing Sponge and wet sponge scrub only the face you point at if the block was painted by face. Blocks painted whole are still scrubbed whole.
 - Painting in heavily painted areas takes less work for the game, and a roller stroke now reaches other players as one update per chunk instead of one per block. Painted chunks also take less data to send and save.
 - Worlds painted in earlier versions load as before and are converted as they save. Back up first if you might go back: older versions of the mod can't read block paint saved by this one.
 - Multiplayer: the server and all players need to update together. On NeoForge a mismatch is refused when joining; on Fabric, players on another version won't see block paint.

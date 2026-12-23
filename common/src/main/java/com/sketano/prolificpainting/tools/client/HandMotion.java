@@ -19,7 +19,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 
 /**
@@ -170,7 +169,7 @@ public final class HandMotion {
         InteractionHand hand = handHolding(player, stack);
         if (hand == null) return;
         if (PaintSettings.animateDipping) HANDS[hand.ordinal()].dip.start();
-        if (stack.is(Items.BRUSH) && PaintSettings.animateBrush) BrushDrip.start(hand, color);
+        if (PaintTools.isBrush(stack) && PaintSettings.animateBrush) BrushDrip.start(hand, color);
     }
 
     /** From the shared brush code (client side): the local player's brush painted something. */
@@ -212,7 +211,7 @@ public final class HandMotion {
             float lift = Mth.lerp(partialTick, h.previousLift, h.lift);
             pose.translate(0f, PALETTE_LIFT * lift + BUMP_HEIGHT * h.bump.arc(partialTick), 0f);
             pose.mulPose(Axis.XP.rotationDegrees(PALETTE_TILT)); // top toward you
-        } else if (stack.is(Items.BRUSH)) {
+        } else if (PaintTools.isBrush(stack)) {
             float dab = h.dab.arc(partialTick);
             if (dab != 0f) {
                 pose.translate(0f, 0f, -DAB_REACH * dab);

@@ -246,7 +246,8 @@ public final class ProlificPaintingNeoForgeClient {
         }
         event.enqueueWork(() -> {
             ItemProperties.register(ModContent.paintBucket.get(), ProlificPainting.id("filled"), ClientHooks.bucketFilled());
-            ItemProperties.register(ModContent.paintGun.get(), ProlificPainting.id("filled"), ClientHooks.paintGunFilled());
+            ItemProperties.register(ModContent.paintGun.get(), ProlificPainting.id("filled"), ClientHooks.toolFilled());
+            ItemProperties.register(ModContent.detailBrush.get(), ProlificPainting.id("filled"), ClientHooks.toolFilled());
         });
     }
 

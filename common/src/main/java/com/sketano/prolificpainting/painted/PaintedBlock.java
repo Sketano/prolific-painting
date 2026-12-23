@@ -3,10 +3,15 @@ package com.sketano.prolificpainting.painted;
 import com.mojang.serialization.Codec;
 import com.sketano.prolificpainting.color.PaintColors;
 import com.sketano.prolificpainting.painting.Coat;
+import com.sketano.prolificpainting.painting.FacePaints;
 import com.sketano.prolificpainting.painting.PaintEntry;
 import io.netty.buffer.ByteBuf;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -49,14 +54,28 @@ public record PaintedBlock(Coat coat) {
         return coat.glow();
     }
 
-    /** "Painted: Lime" or "Painted: Lime (Glowing)", for tooltips. */
+    /** For tooltips: "Painted: Lime", or "Painted faces: Red, Glowing Lime" with every paint named once. */
     public Component describe() {
-        return describe(color(), glow());
+        FacePaints faces = coat.faces();
+        if (faces == null) return describe(color(), glow());
+        Set<Component> paints = new LinkedHashSet<>();
+        for (Direction face : Direction.values()) {
+            FacePaints.Face paint = faces.get(face);
+            if (paint == null) continue;
+            Component dye = dyeName(paint.color());
+            paints.add(paint.glow() ? Component.translatable("tooltip.prolificpainting.glowing", dye) : dye);
+        }
+        return Component.translatable("tooltip.prolificpainting.painted.faces", ComponentUtils.formatList(paints, ComponentUtils.DEFAULT_SEPARATOR))
+                .withStyle(ChatFormatting.GRAY);
     }
 
+    private static Component dyeName(int color) {
+        return Component.translatable("color.minecraft." + PaintColors.closestDye(color).getName());
+    }
+
+    /** One paint: "Painted: Lime" or "Painted: Lime (Glowing)". */
     public static Component describe(int color, boolean glow) {
-        Component dye = Component.translatable("color.minecraft." + PaintColors.closestDye(color).getName());
         String key = glow ? "tooltip.prolificpainting.painted.glow" : "tooltip.prolificpainting.painted";
-        return Component.translatable(key, dye).withStyle(ChatFormatting.GRAY);
+        return Component.translatable(key, dyeName(color)).withStyle(ChatFormatting.GRAY);
     }
 }

@@ -116,8 +116,9 @@ public final class PaintInteractions {
             }
         }
         if (stack.is(Items.WET_SPONGE) && PaintSettings.vanillaWetSpongeScrubs && isPainted(level, pos)) {
-            // Only when there's paint, so placing wet sponges still works normally.
-            if (level instanceof ServerLevel server && canEdit(player, server, pos) && PaintManager.clear(server, pos)) {
+            // Only when there's paint, so placing wet sponges still works normally. A bare face of a
+            // painted block counts too: the click was meant to scrub, so it shouldn't place the sponge.
+            if (level instanceof ServerLevel server && canEdit(player, server, pos) && PaintManager.clearFace(server, pos, face)) {
                 scrubEffects(server, pos, face);
             }
             return InteractionResult.sidedSuccess(level.isClientSide());

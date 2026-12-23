@@ -23,6 +23,7 @@ public final class ModContent {
     /** Distant Horizons stand-in; never placed in the world. */
     public static Supplier<? extends com.sketano.prolificpainting.compat.distanthorizons.LodPaintBlock> lodPaintBlock;
     public static Supplier<? extends Item> paintBucket;
+    public static Supplier<? extends Item> detailBrush;
     public static Supplier<? extends Item> paintRoller;
     public static Supplier<? extends Item> sprayCan;
     public static Supplier<? extends Item> palette;
@@ -42,6 +43,7 @@ public final class ModContent {
     public static final String SPRAY_SOUND_ID = "item.spray_can.spray";
     public static final String SPRAY_RATTLE_SOUND_ID = "item.spray_can.rattle";
     public static final String PAINTED_ID = "painted";
+    public static final String DETAIL_BRUSH_ID = "detail_brush";
     public static final String PAINT_ROLLER_ID = "paint_roller";
     public static final String SPRAY_CAN_ID = "spray_can";
     public static final String PALETTE_ID = "palette";

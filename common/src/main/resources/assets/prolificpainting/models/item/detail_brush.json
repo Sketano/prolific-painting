@@ -1,0 +1,11 @@
+{
+  "parent": "minecraft:item/brush",
+  "overrides": [
+    {
+      "predicate": {
+        "prolificpainting:filled": 1
+      },
+      "model": "prolificpainting:item/detail_brush_filled"
+    }
+  ]
+}

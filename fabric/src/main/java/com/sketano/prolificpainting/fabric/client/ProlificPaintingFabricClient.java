@@ -113,7 +113,8 @@ public final class ProlificPaintingFabricClient implements ClientModInitializer 
         ColorProviderRegistry.BLOCK.register(ClientHooks.paintLiquidColor(), ModContent.paintCauldron.get(), ModContent.paintBucketBlock.get());
         // The paint bucket and paint gun swap to their "filled" model when they hold paint.
         FabricModelPredicateProviderRegistry.register(ModContent.paintBucket.get(), ProlificPainting.id("filled"), ClientHooks.bucketFilled());
-        FabricModelPredicateProviderRegistry.register(ModContent.paintGun.get(), ProlificPainting.id("filled"), ClientHooks.paintGunFilled());
+        FabricModelPredicateProviderRegistry.register(ModContent.paintGun.get(), ProlificPainting.id("filled"), ClientHooks.toolFilled());
+        FabricModelPredicateProviderRegistry.register(ModContent.detailBrush.get(), ProlificPainting.id("filled"), ClientHooks.toolFilled());
         // The bucket block's model asks for cutout through "render_type", which only NeoForge reads.
         BlockRenderLayerMap.INSTANCE.putBlock(ModContent.paintBucketBlock.get(), RenderType.cutout());
 

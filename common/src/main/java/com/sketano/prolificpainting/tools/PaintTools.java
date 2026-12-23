@@ -25,9 +25,15 @@ public final class PaintTools {
     /** Items that carry a {@link PaintLoad} and paint with it. */
     public static boolean isTool(ItemStack stack) {
         return stack.is(Items.BRUSH)
+                || (stack.is(ModContent.detailBrush.get()) && PaintSettings.detailBrushEnabled)
                 || (stack.is(ModContent.paintRoller.get()) && PaintSettings.rollerEnabled)
                 || (stack.is(ModContent.sprayCan.get()) && PaintSettings.sprayCanEnabled)
                 || (stack.is(ModContent.paintGun.get()) && PaintSettings.paintGunEnabled);
+    }
+
+    /** The regular (vanilla) brush or the Detail Brush: they move and drip the same way in your hand. */
+    public static boolean isBrush(ItemStack stack) {
+        return stack.is(Items.BRUSH) || stack.is(ModContent.detailBrush.get());
     }
 
     public static boolean isPalette(ItemStack stack) {
@@ -36,6 +42,7 @@ public final class PaintTools {
 
     /** How much one dip in a paint cauldron gives this item. */
     public static int capacity(ItemStack stack) {
+        if (stack.is(ModContent.detailBrush.get())) return PaintSettings.detailBrushStrokesPerDip;
         if (stack.is(ModContent.paintRoller.get())) return PaintSettings.rollerStrokesPerDip;
         if (stack.is(ModContent.sprayCan.get())) return PaintSettings.sprayShotsPerFill;
         if (stack.is(ModContent.paintGun.get())) return PaintSettings.paintGunShotsPerFill;

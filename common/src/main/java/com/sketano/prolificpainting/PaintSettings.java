@@ -33,6 +33,10 @@ public final class PaintSettings {
     /** While the Scrubbing Sponge is held down: ticks between scrubs (one block or mob each). */
     public static volatile int scrubbingSpongeInterval = DEFAULT_SCRUBBING_SPONGE_INTERVAL;
 
+    public static volatile boolean detailBrushEnabled = DEFAULT_TOOL_ENABLED;
+    /** Block faces one dip of a Detail Brush can paint. */
+    public static volatile int detailBrushStrokesPerDip = DEFAULT_STROKES_PER_DIP;
+
     public static final int DEFAULT_ROLLER_STROKES_PER_DIP = 192;
     /** Blocks one dip of a roller can paint. */
     public static volatile int rollerStrokesPerDip = DEFAULT_ROLLER_STROKES_PER_DIP;

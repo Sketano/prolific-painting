@@ -19,7 +19,7 @@ public final class RegistryGameTests {
 
     private static final Map<Registry<?>, List<String>> EXPECTED = Map.of(
             BuiltInRegistries.BLOCK, List.of("paint_cauldron", "paint_bucket", "lod_paint"),
-            BuiltInRegistries.ITEM, List.of("paint_bucket", "paint_roller", "spray_can", "icon", "palette", "paint_gun", "scrubbing_sponge"),
+            BuiltInRegistries.ITEM, List.of("paint_bucket", "paint_roller", "spray_can", "icon", "palette", "paint_gun", "scrubbing_sponge", "detail_brush"),
             BuiltInRegistries.ENTITY_TYPE, List.of("paint_glob"),
             BuiltInRegistries.DATA_COMPONENT_TYPE, List.of("paint", "palette", "bucket_open", "painted"),
             BuiltInRegistries.SOUND_EVENT, List.of("item.spray_can.spray", "item.spray_can.rattle"),

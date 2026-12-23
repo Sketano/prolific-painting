@@ -19,8 +19,8 @@ public final class PaintConfig {
     private static final ModConfigSpec.IntValue STROKES_PER_DIP, DIP_COOLDOWN_TICKS;
     private static final ModConfigSpec.BooleanValue VANILLA_WET_SPONGE_SCRUBS;
     private static final ModConfigSpec.BooleanValue DEBUG_DYE_CLICKS;
-    private static final ModConfigSpec.BooleanValue ROLLER_ENABLED, SPRAY_CAN_ENABLED, PALETTE_ENABLED, GLOW_PAINT_ENABLED, PAINT_BUCKET_ENABLED, SCRUBBING_SPONGE_ENABLED;
-    private static final ModConfigSpec.IntValue ROLLER_STROKES_PER_DIP, ROLLER_RADIUS, ROLLER_INTERVAL, SPRAY_SHOTS_PER_FILL, SPRAY_INTERVAL, PALETTE_STROKES_PER_SLOT, BUCKET_STROKES_PER_LEVEL, SCRUBBING_SPONGE_INTERVAL;
+    private static final ModConfigSpec.BooleanValue DETAIL_BRUSH_ENABLED, ROLLER_ENABLED, SPRAY_CAN_ENABLED, PALETTE_ENABLED, GLOW_PAINT_ENABLED, PAINT_BUCKET_ENABLED, SCRUBBING_SPONGE_ENABLED;
+    private static final ModConfigSpec.IntValue DETAIL_BRUSH_STROKES_PER_DIP, ROLLER_STROKES_PER_DIP, ROLLER_RADIUS, ROLLER_INTERVAL, SPRAY_SHOTS_PER_FILL, SPRAY_INTERVAL, PALETTE_STROKES_PER_SLOT, BUCKET_STROKES_PER_LEVEL, SCRUBBING_SPONGE_INTERVAL;
     private static final ModConfigSpec.DoubleValue ROLLER_BONUS_REACH;
     private static final ModConfigSpec.BooleanValue ENTITY_PAINT_ENABLED, PAINT_PLAYERS, PAINT_GUN_ENABLED;
     private static final ModConfigSpec.BooleanValue DH_PAINT, CLAIM_CHECK, PAINTED_BLOCK_ITEMS, STRUCTURE_PAINT, CREATE_PAINT, SABLE_PAINT, FALLING_BLOCK_PAINT, PAINTED_SAPLING_TREES, PAINT_ON_MAPS;
@@ -54,6 +54,11 @@ public final class PaintConfig {
                 .translation(key + "vanillaWetSpongeScrubs")
                 .define("vanillaWetSpongeScrubs", PaintSettings.DEFAULT_VANILLA_WET_SPONGE_SCRUBS);
         common.comment("Tools. A tool that's turned off still exists (so worlds load) but does nothing.").push("tools");
+        DETAIL_BRUSH_ENABLED = common.comment("Enable the Detail Brush (paints one face of a block).").translation(key + "detailBrushEnabled")
+                .define("detailBrushEnabled", PaintSettings.DEFAULT_TOOL_ENABLED);
+        DETAIL_BRUSH_STROKES_PER_DIP = common.comment("How many block faces one dip of a Detail Brush can paint.").translation(key + "detailBrushStrokesPerDip")
+                .defineInRange("detailBrushStrokesPerDip", PaintSettings.DEFAULT_STROKES_PER_DIP,
+                        PaintSettings.MIN_STROKES_PER_DIP, PaintSettings.MAX_STROKES_PER_DIP);
         ROLLER_ENABLED = common.comment("Enable the paint roller.").translation(key + "rollerEnabled")
                 .define("rollerEnabled", PaintSettings.DEFAULT_TOOL_ENABLED);
         ROLLER_STROKES_PER_DIP = common.comment("How many blocks one dip of a roller can paint.").translation(key + "rollerStrokesPerDip")
@@ -213,6 +218,8 @@ public final class PaintConfig {
             PaintSettings.dipCooldownTicks = DIP_COOLDOWN_TICKS.get();
             PaintSettings.vanillaWetSpongeScrubs = VANILLA_WET_SPONGE_SCRUBS.get();
             PaintSettings.debugDyeClicks = DEBUG_DYE_CLICKS.get();
+            PaintSettings.detailBrushEnabled = DETAIL_BRUSH_ENABLED.get();
+            PaintSettings.detailBrushStrokesPerDip = DETAIL_BRUSH_STROKES_PER_DIP.get();
             PaintSettings.rollerEnabled = ROLLER_ENABLED.get();
             PaintSettings.rollerStrokesPerDip = ROLLER_STROKES_PER_DIP.get();
             PaintSettings.rollerRadius = ROLLER_RADIUS.get();

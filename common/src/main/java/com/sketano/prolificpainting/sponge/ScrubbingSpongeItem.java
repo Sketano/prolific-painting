@@ -26,7 +26,7 @@ import net.minecraft.world.phys.HitResult;
 /**
  * Scrubbing Sponge: hold right-click to scrub paint off whatever the crosshair moves over, one
  * block (or one mob) at a time. Unlike the vanilla wet sponge it's an item, so it never gets placed
- * by a click that missed the paint. It never dries out or wears down.
+ * by a click that missed the paint. A block painted by face loses only the face pointed at. It never dries out or wears down.
  *
  * Works like the other held tools (see HeldTools): blocks and mobs with their own right-click action
  * get the first click of a press; sneak to always scrub. All aiming and permission checks happen on
@@ -64,7 +64,7 @@ public class ScrubbingSpongeItem extends Item implements HeldPaintTool {
         if (hit instanceof BlockHitResult blockHit && hit.getType() == HitResult.Type.BLOCK) {
             ServerLevel level = player.serverLevel();
             var pos = blockHit.getBlockPos();
-            if (PaintManager.isPainted(level, pos) && PaintInteractions.canEditRemotely(player, level, pos) && PaintManager.clear(level, pos)) {
+            if (PaintManager.isPainted(level, pos) && PaintInteractions.canEditRemotely(player, level, pos) && PaintManager.clearFace(level, pos, blockHit.getDirection())) {
                 PaintInteractions.scrubEffects(level, pos, blockHit.getDirection());
             }
         }

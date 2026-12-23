@@ -9,6 +9,7 @@ import com.sketano.prolificpainting.bucket.PaintBucketBlock;
 import com.sketano.prolificpainting.bucket.PaintBucketItem;
 import com.sketano.prolificpainting.cauldron.PaintCauldronBlock;
 import com.sketano.prolificpainting.compat.distanthorizons.LodPaintBlock;
+import com.sketano.prolificpainting.detail.DetailBrushItem;
 import com.sketano.prolificpainting.gun.PaintGunItem;
 import com.sketano.prolificpainting.painted.PaintedBlock;
 import com.sketano.prolificpainting.palette.PaletteContents;
@@ -69,6 +70,7 @@ public final class ModRegistration {
         // Items
         ModContent.paintBucket = r.register(Registries.ITEM, ModContent.PAINT_BUCKET_ID,
                 () -> new PaintBucketItem(bucketBlock.get(), new Item.Properties().stacksTo(1)));
+        ModContent.detailBrush = r.register(Registries.ITEM, ModContent.DETAIL_BRUSH_ID, () -> new DetailBrushItem(new Item.Properties().stacksTo(1)));
         ModContent.paintRoller = r.register(Registries.ITEM, ModContent.PAINT_ROLLER_ID, () -> new PaintRollerItem(new Item.Properties().stacksTo(1)));
         ModContent.sprayCan = r.register(Registries.ITEM, ModContent.SPRAY_CAN_ID, () -> new SprayCanItem(new Item.Properties().stacksTo(1)));
         // Only the creative tab's icon (Sketano's rainbow brush). Not in the tab, no recipe, hidden from recipe viewers.
@@ -118,6 +120,7 @@ public final class ModRegistration {
         // The vanilla brush is the paint brush (dip it in a paint cauldron); listed so players find it here.
         output.accept(Items.BRUSH);
         // Turned-off tools stay registered (so worlds load) but are hidden from the tab.
+        if (PaintSettings.detailBrushEnabled) output.accept(ModContent.detailBrush.get());
         if (PaintSettings.paintBucketEnabled) output.accept(ModContent.paintBucket.get());
         if (PaintSettings.rollerEnabled) output.accept(ModContent.paintRoller.get());
         if (PaintSettings.sprayCanEnabled) output.accept(ModContent.sprayCan.get());

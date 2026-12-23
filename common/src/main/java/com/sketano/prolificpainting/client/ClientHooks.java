@@ -112,13 +112,13 @@ public final class ClientHooks {
 
     /** Items that show the paint meter where the durability bar goes. */
     public static List<Item> paintMeterItems() {
-        return List.of(Items.BRUSH, ModContent.paintRoller.get(), ModContent.sprayCan.get(), ModContent.paintGun.get(),
+        return List.of(Items.BRUSH, ModContent.detailBrush.get(), ModContent.paintRoller.get(), ModContent.sprayCan.get(), ModContent.paintGun.get(),
                 ModContent.palette.get(), ModContent.paintBucket.get());
     }
 
     /** Items whose paint areas are tinted by {@link #toolColor()}. */
     public static List<Item> tintedToolItems() {
-        return List.of(Items.BRUSH, ModContent.paintRoller.get(), ModContent.sprayCan.get(), ModContent.palette.get(),
+        return List.of(Items.BRUSH, ModContent.detailBrush.get(), ModContent.paintRoller.get(), ModContent.sprayCan.get(), ModContent.palette.get(),
                 ModContent.paintBucket.get(), ModContent.paintGun.get());
     }
 
@@ -139,8 +139,8 @@ public final class ClientHooks {
         return (stack, level, entity, seed) -> BucketContents.paint(stack) != null ? 1.0f : 0.0f;
     }
 
-    /** Model property {@code prolificpainting:filled} on the paint gun: 1 when its tank shows paint (or a palette in the other hand supplies it). */
-    public static ClampedItemPropertyFunction paintGunFilled() {
+    /** Model property {@code prolificpainting:filled} on the paint gun and Detail Brush: 1 when it shows paint (its own, or a palette's in the other hand). */
+    public static ClampedItemPropertyFunction toolFilled() {
         return (stack, level, entity, seed) -> {
             ItemStack other = entity instanceof Player player ? otherHand(player, stack) : ItemStack.EMPTY;
             return PaintTools.shownPaint(stack, other) != null ? 1.0f : 0.0f;
