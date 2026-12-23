@@ -4,8 +4,8 @@ import com.sketano.prolificpainting.ModContent;
 import com.sketano.prolificpainting.client.ClientHooks;
 import com.sketano.prolificpainting.client.PaintedQuads;
 import com.sketano.prolificpainting.painted.PaintedBlock;
+import com.sketano.prolificpainting.painting.PaintEntry;
 import com.sketano.prolificpainting.tools.PaintTools;
-import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -106,7 +106,7 @@ final class PaintedItemModels {
             BakedModel base = original.resolve(model, stack, level, entity, seed);
             PaintedBlock paint = stack.get(ModContent.paintedBlock.get());
             if (paint == null || base == null) return base;
-            return painted.computeIfAbsent(new Key(base, paint), k -> new PaintedCopy(k.model(), k.paint()));
+            return painted.computeIfAbsent(new Key(base, paint), k -> new PaintedCopy(k.model(), k.paint().onItem()));
         }
     }
 
@@ -122,11 +122,11 @@ final class PaintedItemModels {
         private static final Direction[] SIDES = Direction.values();
 
         private final BakedModel original;
-        private final PaintedBlock paint;
+        private final PaintEntry paint;
         private final Map<Direction, List<BakedQuad>> sides = new EnumMap<>(Direction.class);
         private List<BakedQuad> general;
 
-        PaintedCopy(BakedModel original, PaintedBlock paint) {
+        PaintedCopy(BakedModel original, PaintEntry paint) {
             this.original = original;
             this.paint = paint;
         }
@@ -182,33 +182,30 @@ final class PaintedItemModels {
 
         @Override
         public void emitItemQuads(ItemStack stack, Supplier<RandomSource> randomSupplier, RenderContext context) {
-            RenderMaterial material = material();
             QuadEmitter emitter = context.getEmitter();
             RandomSource random = randomSupplier.get();
             for (int i = 0; i <= SIDES.length; i++) {
                 Direction side = i < SIDES.length ? SIDES[i] : null;
                 for (BakedQuad quad : getQuads(null, side, random)) {
-                    emitter.fromVanilla(quad, material, side);
+                    emitter.fromVanilla(quad, material(quad.getDirection()), side);
                     emitter.emit();
                 }
             }
         }
 
-        private RenderMaterial material;
+        private RenderMaterial standard, glowing;
 
-        /** Standard faces, or the full-bright glow material for glow paint. Made once per copy. */
-        private RenderMaterial material() {
-            if (material == null) {
-                RenderMaterial standard = RendererAccess.INSTANCE.getRenderer().materialFinder().find();
-                material = paint.glow() ? PaintableFabricModel.glowMaterial(standard) : standard;
+        /** Standard faces, or the full-bright glow material for faces with glow paint. Made once per copy. */
+        private RenderMaterial material(Direction face) {
+            if (standard == null) {
+                standard = RendererAccess.INSTANCE.getRenderer().materialFinder().find();
+                glowing = PaintableFabricModel.glowMaterial(standard);
             }
-            return material;
+            return paint.covers(face) && paint.glow(face) ? glowing : standard;
         }
 
         private List<BakedQuad> paint(List<BakedQuad> quads) {
-            List<BakedQuad> out = new ArrayList<>(quads.size());
-            for (BakedQuad quad : quads) out.add(PaintedQuads.paint(quad, paint.color(), paint.glow()));
-            return out;
+            return PaintedQuads.paintItem(quads, paint);
         }
     }
 }

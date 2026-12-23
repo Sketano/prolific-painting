@@ -2,6 +2,7 @@ package com.sketano.prolificpainting.neoforge.compat;
 
 import com.seibel.distanthorizons.common.wrappers.chunk.ChunkWrapper_neoforge;
 import com.seibel.distanthorizons.core.wrapperInterfaces.world.ILevelWrapper;
+import com.sketano.prolificpainting.compat.distanthorizons.RebuildRequests;
 import net.minecraft.world.level.chunk.ChunkAccess;
 
 /**
@@ -20,15 +21,16 @@ import net.minecraft.world.level.chunk.ChunkAccess;
  * changes it, {@link DistantHorizonsInternals} notices and falls back to plain updates.
  */
 final class PaintAwareChunkWrapper extends ChunkWrapper_neoforge {
-    /** Same for both hash checks DH makes on this request (queueing, then storing). */
-    private final int stamp = java.util.concurrent.ThreadLocalRandom.current().nextInt() | 1;
+    /** Holds the stamp, and learns here that DH accepted the request (DH only asks accepted chunks for their hash). */
+    private final RebuildRequests.Request request;
 
-    PaintAwareChunkWrapper(ChunkAccess chunk, ILevelWrapper level) {
+    PaintAwareChunkWrapper(ChunkAccess chunk, ILevelWrapper level, RebuildRequests.Request request) {
         super(chunk, level);
+        this.request = request;
     }
 
     @Override
     public int getBlockBiomeHashCode() {
-        return super.getBlockBiomeHashCode() ^ stamp;
+        return request.mark(super.getBlockBiomeHashCode());
     }
 }

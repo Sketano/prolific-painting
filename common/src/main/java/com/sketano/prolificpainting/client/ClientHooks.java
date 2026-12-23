@@ -66,6 +66,7 @@ public final class ClientHooks {
         HandMotion.tick();
         BrushDrip.tick();
         ClientSplotches.tick(PaintSettings.rainWashMultiplier, PaintSettings.waterWashMultiplier);
+        ClientMovingPaint.tick();
         SplotchTextures.tick();
         SkullPainting.tick();
         SprayLoopSound.clientTick();
@@ -75,6 +76,7 @@ public final class ClientHooks {
     public static void onLoggedOut() {
         ClientPaintCache.clear();
         ClientFallingPaint.clear();
+        ClientMovingPaint.clear();
         ClientSplotches.clear();
         SplotchTextures.clear();
         SkullPainting.clear();

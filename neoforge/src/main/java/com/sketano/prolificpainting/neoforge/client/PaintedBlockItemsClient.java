@@ -4,7 +4,7 @@ import com.sketano.prolificpainting.ModContent;
 import com.sketano.prolificpainting.client.PaintedQuads;
 import com.sketano.prolificpainting.painted.PaintedBlock;
 import com.sketano.prolificpainting.painted.client.PaintedBlockPick;
-import java.util.ArrayList;
+import com.sketano.prolificpainting.painting.PaintEntry;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -104,17 +104,17 @@ final class PaintedBlockItemsClient {
             BakedModel base = original.resolve(model, stack, level, entity, seed);
             PaintedBlock paint = stack.get(ModContent.paintedBlock.get());
             if (paint == null || base == null) return base;
-            return painted.computeIfAbsent(new Key(base, paint), k -> new Painted(k.model(), k.paint()));
+            return painted.computeIfAbsent(new Key(base, paint), k -> new Painted(k.model(), k.paint().onItem()));
         }
     }
 
     /** A painted copy of an item model. Quads are converted once per side and kept. */
     private static final class Painted extends BakedModelWrapper<BakedModel> {
-        private final PaintedBlock paint;
+        private final PaintEntry paint;
         private final Map<Direction, List<BakedQuad>> sides = new EnumMap<>(Direction.class);
         private List<BakedQuad> general;
 
-        Painted(BakedModel original, PaintedBlock paint) {
+        Painted(BakedModel original, PaintEntry paint) {
             super(original);
             this.paint = paint;
         }
@@ -134,9 +134,7 @@ final class PaintedBlockItemsClient {
         }
 
         private List<BakedQuad> paint(List<BakedQuad> quads) {
-            List<BakedQuad> out = new ArrayList<>(quads.size());
-            for (BakedQuad quad : quads) out.add(PaintedQuads.paint(quad, paint.color(), paint.glow()));
-            return out;
+            return PaintedQuads.paintItem(quads, paint);
         }
 
         @Override

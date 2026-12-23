@@ -9,7 +9,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.IntStream;
-import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -30,7 +29,6 @@ import org.jetbrains.annotations.Nullable;
 public final class PalettedPaint {
     /** Number used for "no paint here any more". Paint n of the palette is written as n + 1. */
     private static final int REMOVED = 0;
-    private static final Direction[] FACES = Direction.values();
 
     @FunctionalInterface
     public interface Visitor {
@@ -100,14 +98,7 @@ public final class PalettedPaint {
         buf.writeVarInt(palette.size());
         for (PaintEntry entry : palette) {
             BLOCK.encode(buf, entry.block());
-            int painted = 0; // one bit per painted face; 0 = the whole block has one paint
-            for (Direction face : FACES) if (entry.faces() != null && entry.covers(face)) painted |= 1 << face.ordinal();
-            buf.writeByte(painted);
-            if (painted == 0) {
-                writePaint(buf, entry.color(), entry.glow());
-            } else {
-                for (Direction face : FACES) if (entry.covers(face)) writePaint(buf, entry.color(face), entry.glow(face));
-            }
+            Coat.STREAM_CODEC.encode(buf, entry.coat());
         }
         buf.writeVarInt(positions.length);
         int previous = 0;
@@ -118,30 +109,12 @@ public final class PalettedPaint {
         }
     }
 
-    private static void writePaint(RegistryFriendlyByteBuf buf, int color, boolean glow) {
-        buf.writeMedium(color); // 3 bytes is exactly RGB
-        buf.writeBoolean(glow);
-    }
-
-    private static FacePaints.Face readPaint(RegistryFriendlyByteBuf buf) {
-        int color = buf.readUnsignedMedium();
-        return new FacePaints.Face(color, buf.readBoolean());
-    }
-
     private static PalettedPaint read(RegistryFriendlyByteBuf buf) {
         int paletteSize = buf.readVarInt();
         List<PaintEntry> palette = new ArrayList<>();
         for (int i = 0; i < paletteSize; i++) {
             Block block = BLOCK.decode(buf);
-            int painted = buf.readByte();
-            if (painted == 0) {
-                FacePaints.Face paint = readPaint(buf);
-                palette.add(new PaintEntry(paint.color(), paint.glow(), block));
-            } else {
-                FacePaints faces = FacePaints.NONE;
-                for (Direction face : FACES) if ((painted & 1 << face.ordinal()) != 0) faces = faces.with(face, readPaint(buf));
-                palette.add(new PaintEntry(0, false, block, faces));
-            }
+            palette.add(Coat.STREAM_CODEC.decode(buf).on(block));
         }
         int count = buf.readVarInt();
         int[] positions = new int[count];
@@ -157,35 +130,21 @@ public final class PalettedPaint {
 
     // --- Saving (used by ChunkPaintData, which owns the format's version) ---
 
-    private record SavedFace(Direction face, int color, boolean glow) {
-        static final Codec<SavedFace> CODEC = RecordCodecBuilder.create(i -> i.group(
-                Direction.CODEC.fieldOf("face").forGetter(SavedFace::face),
-                Codec.INT.fieldOf("color").forGetter(SavedFace::color),
-                Codec.BOOL.optionalFieldOf("glow", false).forGetter(SavedFace::glow)
-        ).apply(i, SavedFace::new));
-    }
-
     /**
      * A block's ID rather than the block, so paint on a block whose mod was removed can still be read (and dropped).
      *
-     * @param faces the painted faces, or empty if the whole block has one paint
+     * @param faces the painted faces, or none if the whole block has one paint
      */
-    private record SavedPaint(int color, boolean glow, ResourceLocation block, List<SavedFace> faces) {
+    private record SavedPaint(int color, boolean glow, ResourceLocation block, FacePaints faces) {
         static final Codec<SavedPaint> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.INT.fieldOf("color").forGetter(SavedPaint::color),
                 Codec.BOOL.optionalFieldOf("glow", false).forGetter(SavedPaint::glow),
                 ResourceLocation.CODEC.fieldOf("block").forGetter(SavedPaint::block),
-                SavedFace.CODEC.listOf().optionalFieldOf("faces", List.of()).forGetter(SavedPaint::faces)
+                FacePaints.CODEC.optionalFieldOf("faces", FacePaints.NONE).forGetter(SavedPaint::faces)
         ).apply(i, SavedPaint::new));
 
         static SavedPaint of(PaintEntry entry) {
-            List<SavedFace> faces = new ArrayList<>();
-            if (entry.faces() != null) {
-                for (Direction face : FACES) {
-                    if (entry.covers(face)) faces.add(new SavedFace(face, entry.color(face), entry.glow(face)));
-                }
-            }
-            return new SavedPaint(entry.color(), entry.glow(), BuiltInRegistries.BLOCK.getKey(entry.block()), faces);
+            return new SavedPaint(entry.color(), entry.glow(), BuiltInRegistries.BLOCK.getKey(entry.block()), FacePaints.orNone(entry.faces()));
         }
 
         /** Null if the block no longer exists. */
@@ -194,9 +153,7 @@ public final class PalettedPaint {
             Block found = BuiltInRegistries.BLOCK.getOptional(block).orElse(null);
             if (found == null) return null;
             if (faces.isEmpty()) return new PaintEntry(color & 0xFFFFFF, glow, found);
-            FacePaints paints = FacePaints.NONE;
-            for (SavedFace face : faces) paints = paints.with(face.face(), new FacePaints.Face(face.color(), face.glow()));
-            return new PaintEntry(color, glow, found, paints);
+            return new PaintEntry(color, glow, found, faces);
         }
     }
 

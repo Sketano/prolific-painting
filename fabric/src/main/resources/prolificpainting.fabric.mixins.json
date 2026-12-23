@@ -22,6 +22,7 @@
     "client.GuiGraphicsMixin",
     "client.HumanoidModelMixin",
     "client.MinecraftMixin",
+    "client.PistonHeadModelMixin",
     "client.SkullBlockRendererAccessor",
     "client.TextureAtlasMixin"
   ]

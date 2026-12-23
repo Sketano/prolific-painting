@@ -14,7 +14,7 @@ import com.seibel.distanthorizons.api.methods.events.abstractEvents.DhApiBlockCo
 import com.seibel.distanthorizons.api.methods.events.abstractEvents.DhApiBlockStateWrapperCreatedEvent;
 import com.seibel.distanthorizons.api.methods.events.abstractEvents.DhApiChunkProcessingEvent;
 import com.seibel.distanthorizons.api.methods.events.sharedParameterObjects.DhApiEventParam;
-import it.unimi.dsi.fastutil.longs.LongSet;
+import it.unimi.dsi.fastutil.longs.Long2IntMap;
 import java.lang.ref.WeakReference;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -41,7 +41,8 @@ import org.jetbrains.annotations.Nullable;
  *       so unpainted blocks cost nothing extra when DH works out colors. Glow paint gets DH's
  *       "illuminated" material, the same one DH gives light-emitting blocks.</li>
  *   <li>When paint changes, the chunk is handed back to DH's own update queue
- *       ({@code overwriteChunkDataAsync}), which dedups and debounces like a normal block edit.</li>
+ *       ({@code overwriteChunkDataAsync}), which dedups and debounces like a normal block edit.
+ *       DH drops requests for chunks it's busy with, so those are sent again ({@link RebuildRequests}).</li>
  * </ol>
  *
  * <p>Known limit: DH only offers to swap the first block of each run of identical blocks in a
@@ -54,14 +55,19 @@ public final class DhCompat {
     /** What to hand DH for a chunk rebuild. Builds that know DH's internals add paint to DH's change check. */
     @FunctionalInterface
     public interface ChunkArgs {
-        Object[] create(LevelChunk chunk, Level level, IDhApiLevelWrapper dhLevel);
+        Object[] create(LevelChunk chunk, Level level, IDhApiLevelWrapper dhLevel, RebuildRequests.Request request);
     }
 
     /** Default: the plain API form. DH skips chunks whose blocks didn't change, so loaders set a better one. */
-    public static volatile ChunkArgs chunkArgs = (chunk, level, dhLevel) -> new Object[]{chunk, level};
+    public static volatile ChunkArgs chunkArgs = (chunk, level, dhLevel, request) -> {
+        request.assumeAccepted(); // no way to tell in this form
+        return new Object[]{chunk, level};
+    };
 
     /** DH keeps one wrapper per block state for good, so ours can be cached the same way. */
     private static final Map<BlockState, IDhApiBlockStateWrapper> WRAPPERS = new ConcurrentHashMap<>();
+    /** Server thread only. */
+    private static final RebuildRequests REQUESTS = new RebuildRequests();
     private static int serverTicks;
 
     private DhCompat() {}
@@ -79,22 +85,29 @@ public final class DhCompat {
         if (++serverTicks < PaintSettings.dhUpdateTicks) return;
         serverTicks = 0;
         for (ServerLevel level : server.getAllLevels()) {
-            LongSet dirty = ServerPaintIndex.takeDirty(level);
-            if (dirty.isEmpty()) continue;
+            Long2IntMap due = REQUESTS.due(level.dimension(), ServerPaintIndex.takeDirty(level));
+            if (due.isEmpty()) continue;
             IDhApiLevelWrapper dhLevel = PaintSettings.distantHorizonsPaint ? findLevel(level) : null;
-            for (long key : dirty) {
+            for (Long2IntMap.Entry e : due.long2IntEntrySet()) {
+                long key = e.getLongKey();
                 LevelChunk chunk = level.getChunkSource().getChunkNow(ChunkPos.getX(key), ChunkPos.getZ(key));
                 if (chunk == null) continue; // unloaded since: DH re-reads it from disk when it needs to
                 ServerPaintIndex.refresh(level, chunk);
-                if (dhLevel != null) rebuild(dhLevel, chunk, level);
+                if (dhLevel != null) rebuild(dhLevel, chunk, level, REQUESTS.send(level.dimension(), key, e.getIntValue()));
             }
         }
     }
 
+    /** Server stopped: forget its chunks. */
+    public static void serverStopped() {
+        ServerPaintIndex.clear();
+        REQUESTS.clear();
+    }
+
     /** Hands a chunk to DH's update queue (the same queue DH uses for block edits). */
-    public static void rebuild(IDhApiLevelWrapper dhLevel, LevelChunk chunk, Level level) {
+    public static void rebuild(IDhApiLevelWrapper dhLevel, LevelChunk chunk, Level level, RebuildRequests.Request request) {
         try {
-            DhApi.Delayed.terrainRepo.overwriteChunkDataAsync(dhLevel, chunkArgs.create(chunk, level, dhLevel));
+            DhApi.Delayed.terrainRepo.overwriteChunkDataAsync(dhLevel, chunkArgs.create(chunk, level, dhLevel, request));
         } catch (RuntimeException e) {
             ProlificPainting.LOGGER.debug("Distant Horizons didn't take a paint update for {}", chunk.getPos(), e);
         }

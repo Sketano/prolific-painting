@@ -1,7 +1,5 @@
 package com.sketano.prolificpainting.painting;
 
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.sketano.prolificpainting.PaintSettings;
 import com.sketano.prolificpainting.network.FallingPaintPayload;
 import com.sketano.prolificpainting.platform.Services;
@@ -43,14 +41,6 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public final class PaintCarry {
     private PaintCarry() {}
-
-    /** Paint carried by an entity. */
-    public record CarriedPaint(int color, boolean glow) {
-        public static final Codec<CarriedPaint> CODEC = RecordCodecBuilder.create(i -> i.group(
-                Codec.INT.fieldOf("color").forGetter(CarriedPaint::color),
-                Codec.BOOL.optionalFieldOf("glow", false).forGetter(CarriedPaint::glow)
-        ).apply(i, CarriedPaint::new));
-    }
 
     /** How far from the sapling a growth's blocks may be and still get its paint (a big jungle tree fits). */
     private static final int GROWTH_RADIUS = 16, GROWTH_HEIGHT = 48;
@@ -112,7 +102,7 @@ public final class PaintCarry {
         PaintEntry paint = removed == null ? null : removed.get(falling.blockPosition().asLong());
         // Vanilla makes the entity at the block's own spot, right after removing the block.
         if (paint == null || paint.block() != falling.getBlockState().getBlock()) return;
-        CarriedPaint carried = new CarriedPaint(paint.color(), paint.glow());
+        Coat carried = paint.coat();
         Services.PLATFORM.setCarriedPaint(falling, carried);
         FALLING.add(falling);
         // Fabric adds a new entity to players' view before reporting it, so onStartTracking already
@@ -120,28 +110,28 @@ public final class PaintCarry {
         // players watching the chunk now. On NeoForge this arrives just before the entity itself and
         // is sent again when tracking starts: one tiny packet extra per painted falling block, and the
         // client keeps paint by entity id, so the order doesn't matter.
-        Services.PLATFORM.sendToPlayersTrackingEntityAndSelf(falling, new FallingPaintPayload(falling.getId(), carried.color(), carried.glow()));
+        Services.PLATFORM.sendToPlayersTrackingEntityAndSelf(falling, new FallingPaintPayload(falling.getId(), carried));
     }
 
     /** An entity left a server level: a falling block that just landed puts its paint back. */
     public static void onEntityLeave(ServerLevel level, Entity entity) {
         if (!(entity instanceof FallingBlockEntity falling) || !FALLING.remove(falling)) return;
         if (falling.getRemovalReason() != Entity.RemovalReason.DISCARDED) return; // unloaded: saved with the entity
-        CarriedPaint paint = Services.PLATFORM.getCarriedPaint(falling);
+        Coat paint = Services.PLATFORM.getCarriedPaint(falling);
         if (paint == null) return;
         BlockPos pos = falling.blockPosition();
         Long2ObjectMap<Block> placed = PLACED.get(level);
         // Only if it really placed its block here this tick (not when it broke into an item).
         if (placed != null && placed.get(pos.asLong()) == falling.getBlockState().getBlock()) {
-            PaintManager.paint(level, pos, paint.color(), paint.glow());
+            PaintManager.place(level, pos, paint.on(falling.getBlockState().getBlock())); // falling never turns a block
         }
     }
 
     /** A player starts seeing an entity: send the paint of a painted falling block. */
     public static void onStartTracking(ServerPlayer player, Entity entity) {
         if (!(entity instanceof FallingBlockEntity falling)) return;
-        CarriedPaint paint = Services.PLATFORM.getCarriedPaint(falling);
-        if (paint != null) Services.PLATFORM.sendToPlayer(player, new FallingPaintPayload(falling.getId(), paint.color(), paint.glow()));
+        Coat paint = Services.PLATFORM.getCarriedPaint(falling);
+        if (paint != null) Services.PLATFORM.sendToPlayer(player, new FallingPaintPayload(falling.getId(), paint));
     }
 
     // --- Growing saplings ---

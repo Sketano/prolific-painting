@@ -6,6 +6,8 @@ distanthorizons-internals-3.3.3.jar: ChunkWrapper_neoforge and core/wrapperInter
 only so neoforge/.../compat/PaintAwareChunkWrapper compiles (DH has no API to skip its "chunk unchanged" check).
 The API and internals jars were re-checked against DH 3.4.0 (Dec 2026): the 3.4.0 API only adds methods we don't use,
 and the internals we use (ChunkWrapper_neoforge / ChunkWrapper constructors, IChunkWrapper.getBlockBiomeHashCode) are unchanged.
+Re-checked against the 3.4.1 source (Dec 23 2026, not its jar): the API and those internals are unchanged. 3.4.1 does drop rebuild
+requests for a chunk it is still converting; common/.../compat/distanthorizons/RebuildRequests asks again.
 
 distanthorizons-fabric-stub-3.4.0.jar: a stand-in for DH's Fabric chunk wrapper (com.seibel.distanthorizons.common.wrappers.chunk.ChunkWrapper),
 compiled from stub-src/distanthorizons-fabric/ with Mojang names, so fabric/.../compat/distanthorizons/PaintAwareChunkWrapper compiles.

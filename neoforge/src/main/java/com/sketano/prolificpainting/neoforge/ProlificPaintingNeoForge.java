@@ -11,6 +11,7 @@ import com.sketano.prolificpainting.network.EntitySplotchesPayload;
 import com.sketano.prolificpainting.network.FallingPaintPayload;
 import com.sketano.prolificpainting.network.HeldToolStatePayload;
 import com.sketano.prolificpainting.network.HoldToolPayload;
+import com.sketano.prolificpainting.network.MovingPaintPayload;
 import com.sketano.prolificpainting.network.PaintChangePayload;
 import com.sketano.prolificpainting.network.PaintNetwork;
 import com.sketano.prolificpainting.painting.PaintCarry;
@@ -93,7 +94,7 @@ public final class ProlificPaintingNeoForge {
             }
         });
         NeoForge.EVENT_BUS.addListener((PistonEvent.Post event) -> {
-            if (event.getLevel() instanceof ServerLevel level) PistonPaint.onPistonMoved(level);
+            if (event.getLevel() instanceof ServerLevel level) PistonPaint.onPistonMoved(level, event.getPos());
         });
         NeoForge.EVENT_BUS.addListener((BlockGrowFeatureEvent event) -> {
             if (!event.isCanceled()) PaintCarry.onGrowFeature(event.getLevel(), event.getPos());
@@ -123,6 +124,8 @@ public final class ProlificPaintingNeoForge {
                 (payload, context) -> context.enqueueWork(() -> ClientPayloadHandler.handleHeldTool(payload)));
         registrar.playToClient(FallingPaintPayload.TYPE, FallingPaintPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> ClientPayloadHandler.handleFallingPaint(payload)));
+        registrar.playToClient(MovingPaintPayload.TYPE, MovingPaintPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> ClientPayloadHandler.handleMovingPaint(payload)));
         registrar.playToClient(EntitySplotchesPayload.TYPE, EntitySplotchesPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> ClientPayloadHandler.handleSplotches(payload)));
         // Client → server. Validated in HeldTools (the item must really be in that hand and have paint).

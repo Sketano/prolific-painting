@@ -13,7 +13,7 @@ public final class DistantHorizonsInternals {
             // Touch the DH internals we rely on now, so a changed DH is caught here, not mid-game.
             Class.forName("com.seibel.distanthorizons.common.wrappers.chunk.ChunkWrapper_neoforge")
                     .getConstructor(net.minecraft.world.level.chunk.ChunkAccess.class, ILevelWrapper.class);
-            DhCompat.chunkArgs = (chunk, level, dhLevel) -> new Object[]{new PaintAwareChunkWrapper(chunk, (ILevelWrapper) dhLevel)};
+            DhCompat.chunkArgs = (chunk, level, dhLevel, request) -> new Object[]{new PaintAwareChunkWrapper(chunk, (ILevelWrapper) dhLevel, request)};
         } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
             ProlificPainting.LOGGER.warn("This Distant Horizons version changed internals Prolific Painting uses; "
                     + "distant paint will only update when DH rebuilds a chunk for other reasons.", e);

@@ -1,13 +1,18 @@
 package com.sketano.prolificpainting.painting;
 
+import com.sketano.prolificpainting.network.MovingPaintPayload;
+import com.sketano.prolificpainting.platform.Services;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.piston.PistonBaseBlock;
@@ -32,6 +37,8 @@ import net.minecraft.world.level.block.state.BlockState;
  * same kind of block to land. (Predicting the structure up front doesn't work for sticky pistons:
  * vanilla removes the head first, so before that the pull looks blocked.)
  *
+ * On the way, players' games draw the paint from {@link MovingPaintPayload}.
+ *
  * Server thread only. Costs nothing unless paint is involved: dropped paint is only noted during a
  * piston move, and the block-change hook only reports here while {@link #watching()} is true (a few
  * ticks after a painted block moved).
@@ -47,7 +54,7 @@ public final class PistonPaint {
     private static final int WAIT_TICKS = 10;
 
     /** Paint waiting for a block of a given kind to land on a spot. */
-    private record Waiting(Block block, int color, boolean glow, long until) {}
+    private record Waiting(Block block, PaintEntry paint, long until) {}
 
     private static final Map<ServerLevel, Long2ObjectMap<Waiting>> WAITING = new IdentityHashMap<>();
 
@@ -64,6 +71,9 @@ public final class PistonPaint {
         return !WAITING.isEmpty();
     }
 
+    /** What the move in progress carries, for players' games to draw on the way. The same paint that waits to land. */
+    private static final List<MovingPaintPayload.Moved> MOVED = new ArrayList<>();
+
     /**
      * The loader's "a piston is about to move" event (before anything changes).
      *
@@ -74,6 +84,7 @@ public final class PistonPaint {
     public static void onPistonMove(ServerLevel level, BlockPos pos, Direction facing, boolean extending) {
         BlockState state = level.getBlockState(pos);
         if (!(state.getBlock() instanceof PistonBaseBlock)) return;
+        MOVED.clear(); // left over if the move before this one failed
         long until = level.getGameTime() + WAIT_TICKS;
         PaintEntry paint = PaintManager.get(level, pos);
         if (paint != null) {
@@ -103,8 +114,12 @@ public final class PistonPaint {
         DROPPED.put(at, entry);
     }
 
-    /** The loader's "a piston has moved" event (only fires when the move happened). */
-    public static void onPistonMoved(ServerLevel level) {
+    /**
+     * The loader's "a piston has moved" event (only fires when the move happened).
+     *
+     * @param pos the piston base
+     */
+    public static void onPistonMoved(ServerLevel level, BlockPos pos) {
         if (movingLevel == level && !DROPPED.isEmpty()) {
             long until = level.getGameTime() + WAIT_TICKS;
             BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
@@ -115,6 +130,10 @@ public final class PistonPaint {
                 wait(level, at, paint.block(), paint, until);
             }
         }
+        // Players near the piston get this before vanilla's own message that it moved.
+        if (movingLevel == level && !MOVED.isEmpty()) {
+            Services.PLATFORM.sendToPlayersTrackingChunk(level, new ChunkPos(pos), new MovingPaintPayload(List.copyOf(MOVED)));
+        }
         endMove();
     }
 
@@ -122,11 +141,13 @@ public final class PistonPaint {
         movingLevel = null;
         movingDirection = null;
         DROPPED.clear();
+        MOVED.clear();
     }
 
     private static void wait(ServerLevel level, BlockPos at, Block block, PaintEntry paint, long until) {
         WAITING.computeIfAbsent(level, l -> new Long2ObjectOpenHashMap<>())
-                .put(at.asLong(), new Waiting(block, paint.color(), paint.glow(), until));
+                .put(at.asLong(), new Waiting(block, paint, until));
+        MOVED.add(new MovingPaintPayload.Moved(at.immutable(), paint.coat()));
     }
 
     /** From the chunk-level block hook, only while {@link #watching()}. */
@@ -137,7 +158,7 @@ public final class PistonPaint {
         if (w == null || state.getBlock() != w.block()) return;
         waiting.remove(pos.asLong());
         if (waiting.isEmpty()) WAITING.remove(level);
-        PaintManager.paint(level, pos.immutable(), w.color(), w.glow());
+        PaintManager.place(level, pos.immutable(), w.paint());
     }
 
     /** End of every server tick: forget paint whose block never arrived, and any unfinished move. */

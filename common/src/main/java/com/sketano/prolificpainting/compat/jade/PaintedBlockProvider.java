@@ -6,6 +6,7 @@ import com.sketano.prolificpainting.painted.PaintedBlock;
 import com.sketano.prolificpainting.painting.PaintEntry;
 import com.sketano.prolificpainting.painting.PaintFamilies;
 import com.sketano.prolificpainting.ModContent;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
@@ -16,7 +17,10 @@ import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
 
-/** Adds the same line painted block items show in their tooltip. Client only. */
+/**
+ * Adds "Painted: Lime" for the face the player looks at (nothing if that face is bare), and shows the
+ * block's icon painted, face by face. Client only.
+ */
 enum PaintedBlockProvider implements IBlockComponentProvider {
     INSTANCE;
 
@@ -24,27 +28,28 @@ enum PaintedBlockProvider implements IBlockComponentProvider {
 
     @Override
     public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
-        PaintedBlock paint = paint(accessor);
-        if (paint != null) tooltip.add(paint.describe());
+        PaintEntry paint = paint(accessor);
+        Direction face = accessor.getSide();
+        if (paint != null && paint.covers(face)) tooltip.add(PaintedBlock.describe(paint.color(face), paint.glow(face)));
     }
 
     /** The block's icon drawn painted (painted block items already render painted). */
     @Override
     public IElement getIcon(BlockAccessor accessor, IPluginConfig config, IElement currentIcon) {
-        PaintedBlock paint = paint(accessor);
+        PaintEntry paint = paint(accessor);
         if (paint == null) return currentIcon;
         ItemStack stack = new ItemStack(accessor.getBlock());
         if (stack.isEmpty()) return currentIcon;
-        stack.set(ModContent.paintedBlock.get(), paint);
+        stack.set(ModContent.paintedBlock.get(), PaintedBlock.of(paint, accessor.getBlockState()));
         return IElementHelper.get().item(stack);
     }
 
     @Nullable
-    private static PaintedBlock paint(BlockAccessor accessor) {
+    private static PaintEntry paint(BlockAccessor accessor) {
         PaintEntry paint = ClientPaintCache.get(accessor.getPosition());
         // Same rule as rendering: paint left on a block that has since been replaced doesn't show.
         if (paint == null || !PaintFamilies.keepsPaint(paint.block(), accessor.getBlockState())) return null;
-        return new PaintedBlock(paint.color(), paint.glow());
+        return paint;
     }
 
     @Override

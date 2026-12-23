@@ -2,6 +2,7 @@ package com.sketano.prolificpainting.painted;
 
 import com.sketano.prolificpainting.PaintSettings;
 import com.sketano.prolificpainting.painting.ChunkPaintData;
+import com.sketano.prolificpainting.painting.FacePaints;
 import com.sketano.prolificpainting.painting.PaintEntry;
 import com.sketano.prolificpainting.painting.PaintManager;
 import com.sketano.prolificpainting.platform.Services;
@@ -16,6 +17,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -37,10 +39,11 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
  */
 public final class StructurePaint {
     private static final String KEY = "prolificpainting:paint", VERSION_KEY = "prolificpainting:paint_version";
-    private static final int VERSION = 1;
+    /** 1: one color per block. 2: + optional "faces" (missing = whole block, so version 1 loads unchanged). */
+    private static final int VERSION = 2;
 
     /** One painted block, relative to the template's corner (like the template's own block list). */
-    public record Entry(BlockPos pos, int color, boolean glow, Block block) {}
+    public record Entry(BlockPos pos, PaintEntry paint) {}
 
     private StructurePaint() {}
 
@@ -62,7 +65,7 @@ public final class StructurePaint {
                     if (pos.getX() < min.getX() || pos.getY() < min.getY() || pos.getZ() < min.getZ()
                             || pos.getX() > max.getX() || pos.getY() > max.getY() || pos.getZ() > max.getZ()) continue;
                     PaintEntry paint = PaintManager.get(server, pos); // skips paint left on replaced blocks
-                    if (paint != null) out.add(new Entry(pos.subtract(min), paint.color(), paint.glow(), paint.block()));
+                    if (paint != null) out.add(new Entry(pos.subtract(min), paint));
                 }
             }
         }
@@ -75,9 +78,11 @@ public final class StructurePaint {
         for (Entry e : paint) {
             CompoundTag t = new CompoundTag();
             t.putIntArray("pos", new int[]{e.pos().getX(), e.pos().getY(), e.pos().getZ()});
-            t.putInt("color", e.color());
-            if (e.glow()) t.putBoolean("glow", true);
-            t.putString("block", BuiltInRegistries.BLOCK.getKey(e.block()).toString());
+            PaintEntry p = e.paint();
+            t.putInt("color", p.color()); // with separate faces, what mod versions before 2 show
+            if (p.glow()) t.putBoolean("glow", true);
+            t.putString("block", BuiltInRegistries.BLOCK.getKey(p.block()).toString());
+            if (p.faces() != null) t.put("faces", FacePaints.CODEC.encodeStart(NbtOps.INSTANCE, p.faces()).getOrThrow());
             list.add(t);
         }
         tag.put(KEY, list);
@@ -94,9 +99,16 @@ public final class StructurePaint {
             ResourceLocation id = ResourceLocation.tryParse(c.getString("block"));
             if (p.length != 3 || id == null) continue;
             Optional<Block> block = blocks.get(ResourceKey.create(Registries.BLOCK, id)).map(h -> h.value());
-            block.ifPresent(b -> out.add(new Entry(new BlockPos(p[0], p[1], p[2]), c.getInt("color") & 0xFFFFFF, c.getBoolean("glow"), b)));
+            block.ifPresent(b -> out.add(new Entry(new BlockPos(p[0], p[1], p[2]), readPaint(c, b))));
         }
         return out;
+    }
+
+    /** Unreadable faces fall back to the one color that's saved with them. */
+    private static PaintEntry readPaint(CompoundTag tag, Block block) {
+        FacePaints faces = tag.contains("faces")
+                ? FacePaints.CODEC.parse(NbtOps.INSTANCE, tag.get("faces")).result().orElse(FacePaints.NONE) : FacePaints.NONE;
+        return faces.isEmpty() ? new PaintEntry(tag.getInt("color") & 0xFFFFFF, tag.getBoolean("glow"), block) : PaintEntry.ofFaces(faces, block);
     }
 
     /**
@@ -111,14 +123,16 @@ public final class StructurePaint {
             BlockPos pos = StructureTemplate.calculateRelativePosition(settings, e.pos()).offset(offset);
             if (box != null && !box.isInside(pos)) continue;
             BlockState state = accessor.getBlockState(pos);
-            if (state.getBlock() != e.block()) continue;
+            if (state.getBlock() != e.paint().block()) continue;
+            // Mirror first, then rotate: the order vanilla uses for the blocks.
+            PaintEntry turned = e.paint().turned(face -> settings.getRotation().rotate(settings.getMirror().mirror(face)));
             if (accessor instanceof ServerLevel level) {
-                PaintManager.paint(level, pos, e.color(), e.glow()); // syncs to players
+                PaintManager.place(level, pos, turned); // syncs to players
             } else {
                 // Worldgen: the chunk isn't finished yet; NeoForge carries its data over when it is.
                 ChunkAccess chunk = accessor.getChunk(pos);
                 ChunkPaintData data = Services.PLATFORM.getPaintData(chunk);
-                data.put(pos, new PaintEntry(e.color(), e.glow(), e.block()));
+                data.put(pos, PaintManager.fit(turned, state));
                 chunk.setUnsaved(true);
             }
         }

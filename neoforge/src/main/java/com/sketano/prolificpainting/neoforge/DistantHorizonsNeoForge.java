@@ -26,6 +26,6 @@ final class DistantHorizonsNeoForge {
         NeoForge.EVENT_BUS.addListener((ChunkEvent.Unload event) -> {
             if (event.getLevel() instanceof ServerLevel level) ServerPaintIndex.onChunkUnload(level, event.getChunk().getPos());
         });
-        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> ServerPaintIndex.clear());
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> DhCompat.serverStopped());
     }
 }

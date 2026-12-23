@@ -101,12 +101,12 @@ public final class NeoForgePlatformHelper implements PlatformHelper {
     }
 
     @Override
-    public com.sketano.prolificpainting.painting.PaintCarry.CarriedPaint getCarriedPaint(net.minecraft.world.entity.Entity entity) {
+    public com.sketano.prolificpainting.painting.Coat getCarriedPaint(net.minecraft.world.entity.Entity entity) {
         return entity.getExistingData(NeoForgeAttachments.CARRIED_PAINT).orElse(null);
     }
 
     @Override
-    public void setCarriedPaint(net.minecraft.world.entity.Entity entity, com.sketano.prolificpainting.painting.PaintCarry.CarriedPaint paint) {
+    public void setCarriedPaint(net.minecraft.world.entity.Entity entity, com.sketano.prolificpainting.painting.Coat paint) {
         entity.setData(NeoForgeAttachments.CARRIED_PAINT, paint);
     }
 }

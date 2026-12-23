@@ -2,7 +2,7 @@ package com.sketano.prolificpainting.fabric;
 
 import com.sketano.prolificpainting.ProlificPainting;
 import com.sketano.prolificpainting.painting.ChunkPaintData;
-import com.sketano.prolificpainting.painting.PaintCarry;
+import com.sketano.prolificpainting.painting.Coat;
 import com.sketano.prolificpainting.splotch.EntitySplotches;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -28,8 +28,8 @@ final class FabricAttachments {
             .buildAndRegister(ProlificPainting.id("splotches"));
 
     /** Paint carried by a falling block entity, put back where it lands. Saved with the entity. */
-    static final AttachmentType<PaintCarry.CarriedPaint> CARRIED_PAINT = AttachmentRegistry.<PaintCarry.CarriedPaint>builder()
-            .persistent(PaintCarry.CarriedPaint.CODEC)
+    static final AttachmentType<Coat> CARRIED_PAINT = AttachmentRegistry.<Coat>builder()
+            .persistent(Coat.CODEC)
             .buildAndRegister(ProlificPainting.id("carried_paint"));
 
     private FabricAttachments() {}

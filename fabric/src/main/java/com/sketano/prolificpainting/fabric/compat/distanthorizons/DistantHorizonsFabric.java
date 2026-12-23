@@ -22,7 +22,7 @@ public final class DistantHorizonsFabric {
         // Painted chunks are copied for DH's threads while loaded; most chunks have no paint and are skipped.
         ServerChunkEvents.CHUNK_LOAD.register(ServerPaintIndex::onChunkLoad);
         ServerChunkEvents.CHUNK_UNLOAD.register((level, chunk) -> ServerPaintIndex.onChunkUnload(level, chunk.getPos()));
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> ServerPaintIndex.clear());
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> DhCompat.serverStopped());
     }
 
     /** Hands DH our paint-aware chunk wrapper, if DH's internals are still as we expect. */
@@ -31,7 +31,7 @@ public final class DistantHorizonsFabric {
             // Touch the DH internals we rely on now, so a changed DH is caught here, not mid-game.
             Class.forName("com.seibel.distanthorizons.common.wrappers.chunk.ChunkWrapper")
                     .getConstructor(net.minecraft.world.level.chunk.ChunkAccess.class, ILevelWrapper.class);
-            DhCompat.chunkArgs = (chunk, level, dhLevel) -> new Object[]{new PaintAwareChunkWrapper(chunk, (ILevelWrapper) dhLevel)};
+            DhCompat.chunkArgs = (chunk, level, dhLevel, request) -> new Object[]{new PaintAwareChunkWrapper(chunk, (ILevelWrapper) dhLevel, request)};
         } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
             ProlificPainting.LOGGER.warn("This Distant Horizons version changed internals Prolific Painting uses; "
                     + "distant paint will only update when DH rebuilds a chunk for other reasons.", e);

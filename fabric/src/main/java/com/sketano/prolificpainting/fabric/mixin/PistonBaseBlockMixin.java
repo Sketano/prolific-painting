@@ -38,6 +38,6 @@ abstract class PistonBaseBlockMixin {
     /** The move happened (vanilla returns true only then). */
     @Inject(method = "triggerEvent", at = @At("RETURN"))
     private void prolificpainting$afterMove(BlockState state, Level level, BlockPos pos, int id, int param, CallbackInfoReturnable<Boolean> cir) {
-        if (cir.getReturnValueZ() && level instanceof ServerLevel server) PistonPaint.onPistonMoved(server);
+        if (cir.getReturnValueZ() && level instanceof ServerLevel server) PistonPaint.onPistonMoved(server, pos);
     }
 }

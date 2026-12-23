@@ -3,8 +3,6 @@ package com.sketano.prolificpainting.fabric.mixin.client;
 import com.sketano.prolificpainting.client.ClientFallingPaint;
 import com.sketano.prolificpainting.fabric.client.PaintableFabricModel;
 import com.sketano.prolificpainting.painting.PaintEntry;
-import java.util.LinkedHashMap;
-import java.util.Map;
 import net.minecraft.client.renderer.entity.FallingBlockRenderer;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.world.entity.item.FallingBlockEntity;
@@ -23,15 +21,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(FallingBlockRenderer.class)
 abstract class FallingBlockRendererMixin {
-    /** Painted copies per (model, paint), so drawing a falling block makes no new objects each frame. Render thread only. */
-    @Unique
-    private static final Map<Object, BakedModel> prolificpainting$copies = new LinkedHashMap<>(16, 0.75f, true) {
-        @Override
-        protected boolean removeEldestEntry(Map.Entry<Object, BakedModel> eldest) {
-            return size() > 64;
-        }
-    };
-
     /** The paint of the entity being drawn. Render thread only. */
     @Unique
     private static PaintEntry prolificpainting$paint;
@@ -48,8 +37,7 @@ abstract class FallingBlockRendererMixin {
             index = 1, require = 0)
     private BakedModel prolificpainting$paintModel(BakedModel model) {
         PaintEntry paint = prolificpainting$paint;
-        if (paint == null) return model;
-        return prolificpainting$copies.computeIfAbsent(java.util.List.of(model, paint), k -> PaintableFabricModel.withPaint(model, paint));
+        return paint == null ? model : PaintableFabricModel.withPaint(model, paint);
     }
 
     @Inject(method = "render(Lnet/minecraft/world/entity/item/FallingBlockEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",

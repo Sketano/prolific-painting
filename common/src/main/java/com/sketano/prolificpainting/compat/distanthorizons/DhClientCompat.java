@@ -3,6 +3,7 @@ package com.sketano.prolificpainting.compat.distanthorizons;
 import com.sketano.prolificpainting.PaintSettings;
 import com.sketano.prolificpainting.client.ClientPaintCache;
 import com.seibel.distanthorizons.api.interfaces.world.IDhApiLevelWrapper;
+import it.unimi.dsi.fastutil.longs.Long2IntMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -19,6 +20,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
  */
 public final class DhClientCompat {
     private static final LongOpenHashSet DIRTY = new LongOpenHashSet();
+    private static final RebuildRequests REQUESTS = new RebuildRequests();
     private static int ticks;
 
     private DhClientCompat() {}
@@ -30,26 +32,29 @@ public final class DhClientCompat {
 
     /** Client tick. */
     public static void tick() {
-        if (DIRTY.isEmpty() || ++ticks < PaintSettings.dhUpdateTicks) return;
+        if (++ticks < PaintSettings.dhUpdateTicks) return;
         ticks = 0;
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
         // Single player: the integrated server's DH builds the LODs (see DhCompat.serverTick).
         if (level == null || mc.hasSingleplayerServer() || !PaintSettings.distantHorizonsPaint) {
-            DIRTY.clear();
+            clear();
             return;
         }
-        IDhApiLevelWrapper dhLevel = DhCompat.findLevel(level);
-        if (dhLevel != null) {
-            for (long key : DIRTY) {
-                LevelChunk chunk = level.getChunkSource().getChunk(ChunkPos.getX(key), ChunkPos.getZ(key), false);
-                if (chunk != null) DhCompat.rebuild(dhLevel, chunk, level);
-            }
-        }
+        Long2IntMap due = REQUESTS.due(level.dimension(), DIRTY);
         DIRTY.clear();
+        if (due.isEmpty()) return;
+        IDhApiLevelWrapper dhLevel = DhCompat.findLevel(level);
+        if (dhLevel == null) return;
+        for (Long2IntMap.Entry e : due.long2IntEntrySet()) {
+            long key = e.getLongKey();
+            LevelChunk chunk = level.getChunkSource().getChunk(ChunkPos.getX(key), ChunkPos.getZ(key), false);
+            if (chunk != null) DhCompat.rebuild(dhLevel, chunk, level, REQUESTS.send(level.dimension(), key, e.getIntValue()));
+        }
     }
 
     public static void clear() {
         DIRTY.clear();
+        REQUESTS.clear();
     }
 }

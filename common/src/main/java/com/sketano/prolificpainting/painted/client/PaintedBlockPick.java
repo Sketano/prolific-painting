@@ -57,7 +57,7 @@ public final class PaintedBlockPick {
             BlockItem.setBlockEntityData(stack, blockEntity.getType(), tag);
             stack.applyComponents(blockEntity.collectComponents());
         }
-        stack.set(ModContent.paintedBlock.get(), new PaintedBlock(paint.color(), paint.glow()));
+        stack.set(ModContent.paintedBlock.get(), PaintedBlock.of(paint, state));
 
         Inventory inventory = player.getInventory();
         inventory.setPickedItem(stack);
@@ -71,10 +71,12 @@ public final class PaintedBlockPick {
      */
     public static ItemStack paintPicked(ItemStack picked) {
         if (!(picked.getItem() instanceof BlockItem)) return picked;
-        PaintEntry paint = pickedPaint(Minecraft.getInstance());
+        Minecraft mc = Minecraft.getInstance();
+        PaintEntry paint = pickedPaint(mc);
         if (paint == null) return picked;
+        BlockState state = mc.level.getBlockState(((BlockHitResult) mc.hitResult).getBlockPos()); // both checked by pickedPaint
         ItemStack painted = picked.copy();
-        painted.set(ModContent.paintedBlock.get(), new PaintedBlock(paint.color(), paint.glow()));
+        painted.set(ModContent.paintedBlock.get(), PaintedBlock.of(paint, state));
         return painted;
     }
 

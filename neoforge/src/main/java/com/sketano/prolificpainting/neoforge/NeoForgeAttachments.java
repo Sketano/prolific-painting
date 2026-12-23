@@ -2,7 +2,7 @@ package com.sketano.prolificpainting.neoforge;
 
 import com.sketano.prolificpainting.ProlificPainting;
 import com.sketano.prolificpainting.painting.ChunkPaintData;
-import com.sketano.prolificpainting.painting.PaintCarry;
+import com.sketano.prolificpainting.painting.Coat;
 import com.sketano.prolificpainting.splotch.EntitySplotches;
 import java.util.function.Supplier;
 import net.neoforged.bus.api.IEventBus;
@@ -32,9 +32,9 @@ public final class NeoForgeAttachments {
                     .build());
 
     /** Paint carried by a falling block entity, put back where it lands. Saved with the entity. */
-    public static final Supplier<AttachmentType<PaintCarry.CarriedPaint>> CARRIED_PAINT = ATTACHMENTS.register("carried_paint",
-            () -> AttachmentType.builder(() -> new PaintCarry.CarriedPaint(0xFFFFFF, false))
-                    .serialize(PaintCarry.CarriedPaint.CODEC)
+    public static final Supplier<AttachmentType<Coat>> CARRIED_PAINT = ATTACHMENTS.register("carried_paint",
+            () -> AttachmentType.builder(() -> new Coat(0xFFFFFF, false, null))
+                    .serialize(Coat.CODEC)
                     .build());
 
     private NeoForgeAttachments() {}

@@ -5,6 +5,7 @@ import com.sketano.prolificpainting.network.EntitySplotchesPayload;
 import com.sketano.prolificpainting.network.FallingPaintPayload;
 import com.sketano.prolificpainting.network.HeldToolStatePayload;
 import com.sketano.prolificpainting.network.HoldToolPayload;
+import com.sketano.prolificpainting.network.MovingPaintPayload;
 import com.sketano.prolificpainting.network.PaintChangePayload;
 import com.sketano.prolificpainting.tools.held.HeldTools;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -23,6 +24,7 @@ final class FabricNetworking {
         PayloadTypeRegistry.playS2C().register(PaintChangePayload.TYPE, PaintChangePayload.STREAM_CODEC);
         PayloadTypeRegistry.playS2C().register(HeldToolStatePayload.TYPE, HeldToolStatePayload.STREAM_CODEC);
         PayloadTypeRegistry.playS2C().register(FallingPaintPayload.TYPE, FallingPaintPayload.STREAM_CODEC);
+        PayloadTypeRegistry.playS2C().register(MovingPaintPayload.TYPE, MovingPaintPayload.STREAM_CODEC);
         PayloadTypeRegistry.playS2C().register(EntitySplotchesPayload.TYPE, EntitySplotchesPayload.STREAM_CODEC);
 
         // Client → server. Runs on the server thread. Validated in HeldTools (the item must really be in that hand and have paint).

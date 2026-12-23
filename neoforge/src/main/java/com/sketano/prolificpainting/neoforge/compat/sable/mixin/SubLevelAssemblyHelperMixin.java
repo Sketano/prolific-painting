@@ -22,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(SubLevelAssemblyHelper.class)
 public abstract class SubLevelAssemblyHelperMixin {
     @Unique
-    private record Moved(BlockPos target, PaintEntry paint) {}
+    private record Moved(BlockPos target, PaintEntry paint) {} // paint already turned with the block
 
     /** Paint noted before the move. Server thread; moves don't nest. */
     @Unique
@@ -35,7 +35,7 @@ public abstract class SubLevelAssemblyHelperMixin {
         List<Moved> moving = new ArrayList<>();
         for (BlockPos pos : blocks) {
             PaintEntry paint = PaintManager.get(level, pos);
-            if (paint != null) moving.add(new Moved(transform.apply(pos), paint));
+            if (paint != null) moving.add(new Moved(transform.apply(pos), paint.turned(transform.getRotation()::rotate)));
         }
         if (!moving.isEmpty()) prolificpainting$moving = moving;
     }
@@ -48,7 +48,7 @@ public abstract class SubLevelAssemblyHelperMixin {
         ServerLevel target = transform.getLevel();
         for (Moved m : moving) {
             if (target.getBlockState(m.target()).getBlock() == m.paint().block()) {
-                PaintManager.paint(target, m.target(), m.paint().color(), m.paint().glow());
+                PaintManager.place(target, m.target(), m.paint());
             }
         }
     }

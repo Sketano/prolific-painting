@@ -52,9 +52,9 @@ public interface PlatformHelper {
 
     /** Paint carried by an entity (falling blocks), or null. */
     @org.jetbrains.annotations.Nullable
-    com.sketano.prolificpainting.painting.PaintCarry.CarriedPaint getCarriedPaint(net.minecraft.world.entity.Entity entity);
+    com.sketano.prolificpainting.painting.Coat getCarriedPaint(net.minecraft.world.entity.Entity entity);
 
-    void setCarriedPaint(net.minecraft.world.entity.Entity entity, com.sketano.prolificpainting.painting.PaintCarry.CarriedPaint paint);
+    void setCarriedPaint(net.minecraft.world.entity.Entity entity, com.sketano.prolificpainting.painting.Coat paint);
 
     void sendToPlayersTrackingChunk(ServerLevel level, ChunkPos chunkPos, CustomPacketPayload payload);
 

@@ -36,8 +36,16 @@ public final class PaintedQuads {
      * face it points at (slanted quads: the nearest one), so "top" covers both steps of a stair.
      */
     public static List<BakedQuad> paint(BlockState state, List<BakedQuad> quads, PaintEntry paint) {
+        return paint(quads, paint, state.is(BlockTags.CAULDRONS));
+    }
+
+    /** The same for a painted block's item model. The faces are the item's own (see PaintedBlock). */
+    public static List<BakedQuad> paintItem(List<BakedQuad> quads, PaintEntry paint) {
+        return paint(quads, paint, false);
+    }
+
+    private static List<BakedQuad> paint(List<BakedQuad> quads, PaintEntry paint, boolean cauldron) {
         if (quads.isEmpty()) return quads;
-        boolean cauldron = state.is(BlockTags.CAULDRONS);
         if (!anyPainted(quads, paint)) return quads; // one side at a time is asked for, and it may be bare
         List<BakedQuad> out = new ArrayList<>(quads.size());
         for (BakedQuad quad : quads) {

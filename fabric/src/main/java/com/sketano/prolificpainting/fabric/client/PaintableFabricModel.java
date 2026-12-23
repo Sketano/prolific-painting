@@ -5,6 +5,7 @@ import com.sketano.prolificpainting.client.PaintLookup;
 import com.sketano.prolificpainting.client.PaintedQuads;
 import com.sketano.prolificpainting.painting.PaintEntry;
 import com.sketano.prolificpainting.painting.PaintFamilies;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
@@ -49,7 +50,7 @@ public final class PaintableFabricModel extends ForwardingBakedModel {
     /** Reused vertex buffer per meshing thread (one quad, vanilla layout). */
     private static final ThreadLocal<int[]> VERTICES = ThreadLocal.withInitial(() -> new int[QuadView.VANILLA_VERTEX_STRIDE * 4]);
 
-    /** Paint forced onto this model whatever the world says (a falling block carrying paint), or null. */
+    /** Paint forced onto this model whatever the world says (a falling block, or one a piston moves), or null. */
     @Nullable
     private final PaintEntry fixedPaint;
 
@@ -62,10 +63,21 @@ public final class PaintableFabricModel extends ForwardingBakedModel {
         this.fixedPaint = fixedPaint;
     }
 
-    /** A copy of this model always drawn with {@code paint}. */
-    public static BakedModel withPaint(BakedModel model, PaintEntry paint) {
+    private record Copy(BakedModel model, PaintEntry paint) {}
+
+    /** The last used copies from {@link #withPaint}, so drawing a moving block doesn't build a new model each frame. */
+    private static final int MAX_COPIES = 64;
+    private static final Map<Copy, BakedModel> COPIES = new LinkedHashMap<>(16, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<Copy, BakedModel> eldest) {
+            return size() > MAX_COPIES;
+        }
+    };
+
+    /** A copy of this model always drawn with {@code paint} (null = always unpainted), wherever it is. Render thread only. */
+    public static BakedModel withPaint(BakedModel model, @Nullable PaintEntry paint) {
         BakedModel base = model instanceof PaintableFabricModel paintable ? paintable.wrapped : model;
-        return new PaintableFabricModel(base, paint);
+        return paint == null ? base : COPIES.computeIfAbsent(new Copy(base, paint), copy -> new PaintableFabricModel(copy.model, copy.paint));
     }
 
     @Override

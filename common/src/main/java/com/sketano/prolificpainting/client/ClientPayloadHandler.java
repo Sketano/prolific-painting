@@ -21,6 +21,10 @@ public final class ClientPayloadHandler {
         ClientFallingPaint.handle(payload);
     }
 
+    public static void handleMovingPaint(com.sketano.prolificpainting.network.MovingPaintPayload payload) {
+        ClientMovingPaint.handle(payload);
+    }
+
     public static void handleHeldTool(com.sketano.prolificpainting.network.HeldToolStatePayload payload) {
         HeldToolClient.setHolding(payload.entityId(), payload.active());
     }

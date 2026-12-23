@@ -2,7 +2,7 @@ package com.sketano.prolificpainting.fabric;
 
 import com.sketano.prolificpainting.fabric.compat.protection.CommonProtectionCompat;
 import com.sketano.prolificpainting.painting.ChunkPaintData;
-import com.sketano.prolificpainting.painting.PaintCarry;
+import com.sketano.prolificpainting.painting.Coat;
 import com.sketano.prolificpainting.platform.PlatformHelper;
 import com.sketano.prolificpainting.splotch.EntitySplotches;
 import net.fabricmc.fabric.api.entity.FakePlayer;
@@ -68,12 +68,12 @@ public final class FabricPlatformHelper implements PlatformHelper {
     }
 
     @Override
-    public PaintCarry.CarriedPaint getCarriedPaint(Entity entity) {
+    public Coat getCarriedPaint(Entity entity) {
         return entity.getAttached(FabricAttachments.CARRIED_PAINT);
     }
 
     @Override
-    public void setCarriedPaint(Entity entity, PaintCarry.CarriedPaint paint) {
+    public void setCarriedPaint(Entity entity, Coat paint) {
         entity.setAttached(FabricAttachments.CARRIED_PAINT, paint);
     }
 

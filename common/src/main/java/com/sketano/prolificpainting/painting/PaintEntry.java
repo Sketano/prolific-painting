@@ -1,5 +1,6 @@
 package com.sketano.prolificpainting.painting;
 
+import java.util.function.UnaryOperator;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import org.jetbrains.annotations.Nullable;
@@ -64,5 +65,15 @@ public record PaintEntry(int color, boolean glow, Block block, @Nullable FacePai
     /** The same paint on another block (a pot that got a flower, copper that oxidized...). */
     public PaintEntry withBlock(Block other) {
         return new PaintEntry(color, glow, other, faces);
+    }
+
+    /** The same paint after its block was turned or mirrored. @param to where each face ends up */
+    public PaintEntry turned(UnaryOperator<Direction> to) {
+        return faces == null ? this : new PaintEntry(color, glow, block, faces.turned(to));
+    }
+
+    /** The paint without its block. */
+    public Coat coat() {
+        return new Coat(color, glow, faces);
     }
 }

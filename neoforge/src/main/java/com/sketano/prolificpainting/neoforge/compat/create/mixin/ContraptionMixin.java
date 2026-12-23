@@ -63,7 +63,7 @@ public abstract class ContraptionMixin implements ContraptionPaintHolder {
     private void prolificpainting$save(HolderLookup.Provider registries, boolean spawnPacket, CallbackInfoReturnable<CompoundTag> cir) {
         if (prolificpainting$paint.isEmpty()) return;
         List<StructurePaint.Entry> entries = new ArrayList<>(prolificpainting$paint.size());
-        prolificpainting$paint.forEach((pos, p) -> entries.add(new StructurePaint.Entry(pos, p.color(), p.glow(), p.block())));
+        prolificpainting$paint.forEach((pos, p) -> entries.add(new StructurePaint.Entry(pos, p)));
         StructurePaint.write(entries, cir.getReturnValue());
     }
 
@@ -71,7 +71,7 @@ public abstract class ContraptionMixin implements ContraptionPaintHolder {
     private void prolificpainting$load(Level level, CompoundTag tag, boolean spawnData, CallbackInfo ci) {
         Map<BlockPos, PaintEntry> paint = new HashMap<>();
         for (StructurePaint.Entry e : StructurePaint.read(tag, level.holderLookup(Registries.BLOCK))) {
-            paint.put(e.pos(), new PaintEntry(e.color(), e.glow(), e.block()));
+            paint.put(e.pos(), e.paint());
         }
         prolificpainting$paint = paint;
     }
@@ -83,7 +83,8 @@ public abstract class ContraptionMixin implements ContraptionPaintHolder {
         prolificpainting$paint.forEach((local, paint) -> {
             BlockPos target = transform.apply(local);
             if (server.getBlockState(target).getBlock() == paint.block()) {
-                PaintManager.paint(server, target, paint.color(), paint.glow());
+                // Mirror first, then rotate, around whichever axis: the order Create uses for the blocks.
+                PaintManager.place(server, target, paint.turned(face -> transform.rotateFacing(transform.mirrorFacing(face))));
             }
         });
     }

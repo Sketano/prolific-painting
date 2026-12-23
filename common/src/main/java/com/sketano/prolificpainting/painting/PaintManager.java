@@ -62,6 +62,26 @@ public final class PaintManager {
         return store(level, pos, entry);
     }
 
+    /**
+     * Puts paint that came along with a block (moved, fallen, placed from an item...) on the block
+     * that is now at this spot. Faces must already be turned the way the block was.
+     * @return true if any paint actually changed
+     */
+    public static boolean place(ServerLevel level, BlockPos pos, PaintEntry paint) {
+        if (!level.isLoaded(pos)) return false;
+        BlockState state = level.getBlockState(pos);
+        PaintEntry fitted = fit(paint, state);
+        if (fitted.faces() == null) return paint(level, pos, fitted.color(), fitted.glow()); // both halves of a door
+        return canBePainted(state) && store(level, pos, fitted);
+    }
+
+    /** The paint as this block can have it: blocks without separate faces get the one that stands for the whole block. */
+    public static PaintEntry fit(PaintEntry paint, BlockState state) {
+        return paint.faces() == null || FacePaintRules.allowsFaces(state)
+                ? paint.withBlock(state.getBlock())
+                : new PaintEntry(paint.color(), paint.glow(), state.getBlock());
+    }
+
     /** Air and invisible blocks have nothing to paint. */
     private static boolean canBePainted(BlockState state) {
         // Signs and decorated pots are "invisible" as blocks but are drawn by their block entity, which we can paint.

@@ -8,6 +8,7 @@ import com.sketano.prolificpainting.network.ChunkPaintPayload;
 import com.sketano.prolificpainting.network.EntitySplotchesPayload;
 import com.sketano.prolificpainting.network.FallingPaintPayload;
 import com.sketano.prolificpainting.network.HeldToolStatePayload;
+import com.sketano.prolificpainting.network.MovingPaintPayload;
 import com.sketano.prolificpainting.network.PaintChangePayload;
 import com.sketano.prolificpainting.ModContent;
 import com.sketano.prolificpainting.client.ToolModels;
@@ -62,6 +63,7 @@ public final class ProlificPaintingFabricClient implements ClientModInitializer 
         ClientPlayNetworking.registerGlobalReceiver(PaintChangePayload.TYPE, (payload, context) -> ClientPayloadHandler.handleChange(payload));
         ClientPlayNetworking.registerGlobalReceiver(HeldToolStatePayload.TYPE, (payload, context) -> ClientPayloadHandler.handleHeldTool(payload));
         ClientPlayNetworking.registerGlobalReceiver(FallingPaintPayload.TYPE, (payload, context) -> ClientPayloadHandler.handleFallingPaint(payload));
+        ClientPlayNetworking.registerGlobalReceiver(MovingPaintPayload.TYPE, (payload, context) -> ClientPayloadHandler.handleMovingPaint(payload));
         ClientPlayNetworking.registerGlobalReceiver(EntitySplotchesPayload.TYPE, (payload, context) -> ClientPayloadHandler.handleSplotches(payload));
         HeldToolClient.sendToServer = payload -> {
             if (ClientPlayNetworking.canSend(payload.type())) ClientPlayNetworking.send(payload);

@@ -1,6 +1,11 @@
 package com.sketano.prolificpainting.painting;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
+import java.util.function.UnaryOperator;
 import net.minecraft.core.Direction;
 import org.jetbrains.annotations.Nullable;
 
@@ -18,6 +23,20 @@ public final class FacePaints {
     private static final Direction[] SIDES = {Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST};
 
     public static final FacePaints NONE = new FacePaints(new Face[DIRECTIONS.length]);
+
+    private record SavedFace(Direction face, int color, boolean glow) {
+        static final Codec<SavedFace> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Direction.CODEC.fieldOf("face").forGetter(SavedFace::face),
+                Codec.INT.fieldOf("color").forGetter(SavedFace::color),
+                Codec.BOOL.optionalFieldOf("glow", false).forGetter(SavedFace::glow)
+        ).apply(i, SavedFace::new));
+    }
+
+    /**
+     * A list of the painted faces. The same in every saved format (chunks, items, falling blocks,
+     * structures, contraptions), so a change here means a new version of all of them.
+     */
+    public static final Codec<FacePaints> CODEC = SavedFace.CODEC.listOf().xmap(FacePaints::fromSaved, FacePaints::toSaved);
 
     /** By {@link Direction#ordinal}; null = bare. */
     private final Face[] faces;
@@ -47,6 +66,33 @@ public final class FacePaints {
         Face[] copy = faces.clone();
         copy[face.ordinal()] = paint;
         return new FacePaints(copy);
+    }
+
+    /** A copy whose paint moved to other faces, for a block that was turned or mirrored. @param to where each face ends up */
+    public FacePaints turned(UnaryOperator<Direction> to) {
+        Face[] moved = new Face[DIRECTIONS.length];
+        for (Direction from : DIRECTIONS) moved[to.apply(from).ordinal()] = get(from);
+        return new FacePaints(moved);
+    }
+
+    /** For saving: {@link #NONE} stands for "the whole block has one paint". */
+    static FacePaints orNone(@Nullable FacePaints faces) {
+        return faces == null ? NONE : faces;
+    }
+
+    private static FacePaints fromSaved(List<SavedFace> saved) {
+        FacePaints faces = NONE;
+        for (SavedFace face : saved) faces = faces.with(face.face(), new Face(face.color(), face.glow()));
+        return faces;
+    }
+
+    private List<SavedFace> toSaved() {
+        List<SavedFace> saved = new ArrayList<>();
+        for (Direction direction : DIRECTIONS) {
+            Face face = get(direction);
+            if (face != null) saved.add(new SavedFace(direction, face.color(), face.glow()));
+        }
+        return saved;
     }
 
     public boolean isEmpty() {

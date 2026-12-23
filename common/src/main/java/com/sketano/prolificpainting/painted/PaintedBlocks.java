@@ -41,7 +41,8 @@ public final class PaintedBlocks {
         if (!PaintSettings.paintedBlockItems) return;
         PaintedBlock paint = paintIn(player, placed);
         if (paint == null) return;
-        for (BlockPos pos : positions) PaintManager.paint(level, pos, paint.color(), paint.glow());
+        PaintEntry entry = paint.placedAs(placed);
+        for (BlockPos pos : positions) PaintManager.place(level, pos, entry);
     }
 
     /** The paint on the item that placed this block. Both loaders call this before the placed item is used up. */
@@ -85,7 +86,7 @@ public final class PaintedBlocks {
         Long2ObjectOpenHashMap<PaintEntry> broken = BROKEN.get(level.dimension());
         PaintEntry entry = broken == null ? null : broken.remove(pos.asLong());
         if (entry == null || entry.block() != state.getBlock() || !hasSilkTouch(level, tool)) return null;
-        return new PaintedBlock(entry.color(), entry.glow());
+        return PaintedBlock.of(entry, state);
     }
 
     /** Paints the stack if it is the broken block's own item. */
